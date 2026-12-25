@@ -2,7 +2,7 @@
 
 ## 摘要
 
-本项目不是调研，而是一套可立即开工的工程蓝图：用一个 CMake + C++23 的跨平台的"模式实现库 + 可执行 demo"仓库，把 GoF 23 种模式逐一做成**可编译、可运行、可单测、可对照**的现代 C++23 实现。三条硬结论先行：(1) 工具链基线定在 **GCC 14+ / Clang 19+（配 libstdc++ 14） / MSVC 19.39+（VS 17.9+）**，因为 `std::generator`、`std::flat_map`、`std::mdspan`、C++20 Modules 的可用门槛都卡在这几条线上，低于此必须走降级路径[1][5][7]。(2) 命名模块（Modules）在 CMake 3.28+ 才脱离实验态，且 `import std` 至今无跨编译器一致实现，因此**模块封装作为"可选变体"而非主干**，主干仍用头文件 + 传统 include，模块版并行在 `modules/` 分区里做特性探测式构建[1][4]。(3) 23 模式 × 6 类变体（concepts / CRTP 静态多态 / ranges 函数式 / modules / coroutine / 值语义+expected）共约 90 个实现单元，用"每模式一目录 + 元数据 manifest"组织，CI 跑 3 平台 × 3–4 编译器 × 2 构建类型的矩阵，并以 sanitizer + 覆盖率 + clang-tidy 守住质量。路线图分阶段 0–6，约 10–14 周可交付完整骨架与全部 23 模式。
+本项目不是调研，而是一套可立即开工的工程蓝图：用一个 CMake + C++23 的跨平台的"模式实现库 + 可执行 demo"仓库，把 GoF 23 种模式逐一做成**可编译、可运行、可单测、可对照**的现代 C++23 实现。三条硬结论先行：(1) 工具链基线定在 **GCC 14+ / Clang 19+（配 libstdc++ 14） / MSVC 生成工具 14.52+（编译器 19.52、`_MSC_VER` 1952，随 VS 2026 18.12 Stable / 18.11 LTSC 发布）**——14.52 才提供 `/std:c++23` 并宣布 STL「C++23 feature complete」，是 MSVC 上 C++23 生产可用的分水岭；`std::generator`、`std::flat_map`、`std::mdspan`、C++20 Modules 在更低工具链上一律走 compat 垫片降级[1][16][18][23]。**从 VS 2026 起 MSVC 生成工具版本（14.5x，v145 平台工具集）与 VS 版本（18.x）解耦，二者不再一一对应**[16]。(2) 命名模块（Modules）在 CMake 3.28+ 才脱离实验态（Ninja + MSVC 14.34 工具集起），`Visual Studio 18 2026` 生成器则需 CMake 4.2+ 且默认 v145 工具集[4][5][20]；`import std` 至今无跨编译器一致实现，因此**模块封装作为"可选变体"而非主干**，主干仍用头文件 + 传统 include，模块版并行在 `modules/` 分区里做特性探测式构建[1][4]。(3) 23 模式 × 6 类变体（concepts / CRTP 静态多态 / ranges 函数式 / modules / coroutine / 值语义+expected）共约 90 个实现单元，用"每模式一目录 + 元数据 manifest"组织，CI 跑 3 平台 × 3–4 编译器 × 2 构建类型的矩阵，并以 sanitizer + 覆盖率 + clang-tidy 守住质量。路线图分阶段 0–6，约 10–14 周可交付完整骨架与全部 23 模式。
 
 ---
 
@@ -39,21 +39,28 @@
 
 ### 1.3 技术基线（版本门槛表）
 
-下表给出**规划采用的最低可用版本**，来源为 cppreference 支持表、Kitware 官方说明与 GCC/libstdc++ ChangeLog[1][5][7][9][14]。带 ★ 者表示"该特性是本项目的关键路径，低于门槛必须降级"。
+下表给出**规划采用的最低可用版本**，来源为 cppreference 支持表、Kitware 官方说明、GCC/libstdc++ ChangeLog 与微软官方 MSVC 版本控制/发布文档[1][5][7][9][14][16][18][19][22]。带 ★ 者表示"该特性是本项目的关键路径，低于门槛必须降级"。
 
-| 特性 | GCC | Clang | MSVC | Apple Clang | 本项目策略 |
+| 特性 | GCC | Clang | MSVC 生成工具（编译器版本号） | Apple Clang | 本项目策略 |
 |---|---|---|---|---|---|
-| C++23 语言核心（含 deducing this ★） | 14（14 才完整） | 18（部分 17） | 19.32（VS17.2 起，19.39 更稳） | 15+（≈LLVM16+） | 基线 GCC14/Clang19/MSVC19.39 |
-| std::expected ★ | 12 | 14 | 19.30 | 13.1.6 | 可用，作为值语义错误通道 |
-| std::generator ★ | 14（13 缺头） | 17–19 | 19.39 | 15+ | 低于基线用自写 coroutine generator 垫片 |
-| ranges::to / zip / enumerate ★ | 13–16 | 15–19（部分） | 19.33–19.37 | 14+ | 探测后启用，缺则退化为手写循环 |
-| std::flat_map / flat_set | 15（libstdc++15） | 17（部分） | 19.40+ | 16+ | **必须垫片**：sorted-vector 回退实现 |
-| std::mdspan ★ | 16 | 17（部分 18） | 19.39 | 16.0+ | 低于 16 用 `std::span`+手动索引或参考实现 |
-| C++20 命名模块（p1689 扫描） | 14（2023-09 后） | 16+ | 14.34（VS17.4） | 17+（Xcode15+） | 仅 CMake≥3.28+Ninja/VS 下启用 |
-| import std / std.compat | 15（实验） | 不全 | 不全 | 不全 | **不进入主干**，仅实验目标 |
+| C++23 语言核心（含 deducing this ★） | 14（14 才完整） | 18（部分 17） | 14.50+（19.50+；deducing this 自 19.32 起部分支持） | 15+（≈LLVM16+） | 基线 GCC14 / Clang19 / MSVC14.52 |
+| std::expected ★ | 12 | 14 | 14.52（19.52；早期 19.30 起） | 13.1.6 | 可用，作为值语义错误通道 |
+| std::generator ★ | 14（13 缺头） | 17–19 | 14.52（19.52，STL C++23 完备） | 15+ | 低于 14.52 用自写 coroutine generator 垫片 |
+| ranges::to / zip / enumerate ★ | 13–16 | 15–19（部分） | 14.52（19.52） | 14+ | 探测后启用，缺则退化为手写循环 |
+| std::flat_map / flat_set | 15（libstdc++15） | 17（部分） | 14.51 起新增，14.52 稳定 | 16+ | GCC/Clang 低于门槛仍须垫片；MSVC 14.52 原生 |
+| std::mdspan ★ | 16 | 17（部分 18） | 14.51 起新增，14.52 稳定 | 16.0+ | 低于门槛用 `std::span`+手动索引或参考实现 |
+| C++20 命名模块（p1689 扫描） | 14（2023-09 后） | 16+ | 14.34（v143 / VS2022 17.4）→ 14.52 大幅改进可靠性 | 17+（Xcode15+） | CMake≥3.28 + Ninja；VS2026 生成器需 CMake 4.2 |
+| import std / std.compat | 15（实验） | 不全 | 14.52 起标准库模块可用，但跨编译器仍不一致 | 不全 | **不进入主干**，仅实验目标 |
 
-![关键特性三编译器最低门槛](figures/fig_feature_baseline.png)
-*图 1：关键 C++23 特性三编译器最低门槛。flat_map / mdspan / modules 是短板，直接决定基线与降级策略。数据来源：cppreference Compiler support、Kitware、GCC libstdc++ ChangeLog [1][5][7][9]*
+**MSVC 版本口径（重要，易混淆）**[16][22]：
+- **MSVC 生成工具版本**：14.50 / 14.51 / 14.52 —— 即用户常说的「14.5x」，对应 v145 平台工具集，每约六个月发一版。
+- **编译器版本号**：19.50 / 19.51 / 19.52 —— cppreference 支持表与旧文档用的就是这套编号（VS2022 时代为 19.3x/19.4x）[6][24]。注意微软不同文档页对 VS2026 18.0 另有按 IDE 版本记 19.45 的表格，**本项目一律以「生成工具 14.5x」+ `_MSC_VER` 为准，不靠编译器版本号做判断**[22]。
+- **`_MSC_VER`**：1950 / 1951 / 1952。
+- **Visual Studio 版本**：18.0（2025-11，随 14.50）、18.12 Stable / 18.11 LTSC（2026-11-10，随 14.52）。**从 VS 2026 起 MSVC 版本控制与 VS 版本控制分离**，不能再用「VS 17.9 ↔ 19.39」的旧映射推断新版本[16]。
+- cppreference 中「MSVC 19.32*/19.39/19.40+」属 VS2022 口径，仍是历史最低门槛参考；本规划把 MSVC 基线抬到 14.52，因 14.50/14.51 只能通过 `/std:c++latest` 或 `/std:c++23preview` 使用 C++23，14.52 才正式提供 `/std:c++23` 并宣布 STL「C++23 feature complete」[17][18][19]。
+
+![关键特性门槛与 MSVC 14.5x 版本谱系](figures/fig_feature_baseline.png)
+*图 1：上——GCC/Clang 关键 C++23 特性最低门槛（flat_map / mdspan / modules 是短板）；下——MSVC 生成工具 14.5x 版本谱系与 C++23 就绪度。数据来源：cppreference Compiler support、Kitware、GCC libstdc++ ChangeLog、Microsoft Learn 与 MSVC C++ Team Blog [1][5][7][9][16][17][18][19]*
 
 > 说明：cppreference 表中大量条目标注 `*` 与"部分"，表示实现状态会随版本漂移。本项目**不把"部分支持"当作支持**，凡标"部分/实验"的一律走降级路径，并以编译期探针（`check_cxx_source_compiles`）而非特性测试宏作为唯一判据——因为已知 Clang 实现了 deducing this 却未定义 `__cpp_explicit_this_parameter`[1]。
 
@@ -195,26 +202,28 @@ patterns/creational/factory_method/
 
 ### 3.2 CMake 版本门槛与策略
 
-- `cmake_minimum_required(VERSION 3.28)`：这是 C++20 命名模块脱离实验态的门槛（Ninja / VS2022+19.34 / Clang16+ / GCC14+）[1][4]。若团队暂不用模块，可降到 3.25，但本规划取 3.28 以留足模块演进空间。
+- `cmake_minimum_required(VERSION 3.28)`：这是 C++20 命名模块脱离实验态的门槛（Ninja / VS2022+14.34 工具集 / Clang16+ / GCC14+）[1][4][5]。若团队暂不用模块，可降到 3.25。
+- **VS 2026 生成器需 CMake ≥ 4.2**：`Visual Studio 18 2026` 生成器在 CMake 4.2 才加入，默认选 v145 平台工具集；`MSVC_TOOLSET_VERSION` 中 145 对应 VS 2026 (18.0)[20][21]。因此 3.28 只是"Ninja + 模块扫描"下限；CI 若走 VS2026 IDE 生成器，工具链镜像需自带 CMake 4.2+，或统一用 Ninja + MSVC 14.52 规避该门槛。
 - `set(CMAKE_CXX_STANDARD 23)`、`set(CMAKE_CXX_STANDARD_REQUIRED ON)`、`set(CMAKE_CXX_EXTENSIONS OFF)`（关扩展可避开 Clang 16 模块的一个已知问题）[4]。
 - **关键陷阱：禁用无谓的模块扫描**。CMake 3.28 起 CMP0155 默认 NEW，会对所有 C++20+ 源文件做模块扫描，拖慢构建并可能经 FetchContent 波及第三方。顶层在 `project()` 后立刻设置：
   ```cmake
   set(CMAKE_CXX_SCAN_FOR_MODULES 0 CACHE BOOL "" FORCE)  # 仅在需要模块的 target 上单独打开
   ```
   仅在 `cpp23p_modules` target 上通过 `set_target_properties(... PROPERTIES CXX_SCAN_FOR_MODULES ON)` 打开扫描[4][8]。
-- 生成器：模块目标要求 Ninja 或 VS2022+；非模块目标可用任意生成器。CI 默认 Ninja。
+- 生成器：模块目标要求 Ninja 或 VS2022+/VS2026（后者需 CMake 4.2+）；非模块目标可用任意生成器。CI 默认 Ninja[4][20]。
 
 ### 3.3 可复制的 CMake 片段
 
 **顶层 CMakeLists.txt（关键段）**：
 
 ```cmake
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 3.28)   # Ninja+模块下限；VS 18 2026 生成器需 CMake 4.2+
 project(cpp23p LANGUAGES CXX VERSION 0.1.0)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+# MSVC 14.52 起由 CMake 映射为 /std:c++23；14.50/14.51 需 /std:c++23preview 或 /std:c++latest
 
 # 避免 3.28+ 对全仓库做模块扫描（经 FetchContent 也会传染）
 set(CMAKE_CXX_SCAN_FOR_MODULES 0)
@@ -248,7 +257,12 @@ if(CPP23P_BUILD_DEMOS) add_subdirectory(demos) endif()
 ```cmake
 include(CheckCXXSourceCompiles)
 set(_save ${CMAKE_REQUIRED_FLAGS})
-set(CMAKE_REQUIRED_FLAGS "${CMAKE_REQUIRED_FLAGS} -std=c++23")
+if(MSVC)
+  # 14.52+ 支持 /std:c++23；14.50/14.51 改 /std:c++23preview
+  set(CMAKE_REQUIRED_FLAGS "${CMAKE_REQUIRED_FLAGS} /std:c++23")
+else()
+  set(CMAKE_REQUIRED_FLAGS "${CMAKE_REQUIRED_FLAGS} -std=c++23")
+endif()
 
 check_cxx_source_compiles("
   #include <generator>
@@ -297,9 +311,9 @@ endfunction()
 **模块支持（cmake/ModulesSupport.cmake）**——仅在探测通过且生成器合适时启用：
 
 ```cmake
-# CMake 3.28+ 官方模块支持：Ninja / VS2022+ / Clang16+ / GCC14+
+# CMake 3.28+ 官方模块支持：Ninja / VS2022+（VS 18 2026 生成器需 CMake 4.2+）/ Clang16+ / GCC14+
 if(NOT (CMAKE_GENERATOR MATCHES "Ninja|Visual Studio"))
-  message(WARNING "Modules need Ninja or VS2022; skipping cpp23p_modules")
+  message(WARNING "Modules need Ninja or VS2022+/VS2026; skipping cpp23p_modules")
   return()
 endif()
 add_library(cpp23p_modules OBJECT)
@@ -315,7 +329,7 @@ target_compile_features(cpp23p_modules PUBLIC cxx_std_23)
 
 ### 3.4 跨平台 / 跨编译器差异处理
 
-- **Windows/MSVC**：`/std:c++latest` 直到 VS17.10 前没有 `/std:c++23`，规划用 CMake 的 `cxx_std_23` 由 CMake 自行翻译（3.28+ 会正确映射）。/W4 而非 /Wall（/Wall 噪声过大）。
+- **Windows/MSVC**：VS 2026 起版本口径改为「生成工具 14.5x（v145）↔ 编译器 19.5x ↔ `_MSC_VER` 195x」，且与 VS 18.x 版本分离[16][17][22]。14.50/14.51 只能用 `/std:c++latest` 或 `/std:c++23preview`；**14.52 才正式提供 `/std:c++23` 并宣布 STL「C++23 feature complete」，也是 LTS 工具集（VS 2026 18.12 Stable / 18.11 LTSC，2026-11-10）**[18][19]。规划用 CMake 的 `cxx_std_23` 由 CMake 自行翻译；CI 固定 MSVC 14.52，低于此的组合走 compat 垫片并标注为「非基线、尽力而为」。`/W4` 而非 `/Wall`（后者噪声过大）。
 - **Linux/GCC+Clang**：默认 libstdc++；Clang 在 Linux 上会挑最高版本 GCC 的 libstdc++，已知 Clang 18 + GCC14 的 libstdc++ 存在 `std::expected` 头被 concepts 版本门挡住的问题，CI 固定 Clang 19 + GCC 14 组合，或在 Clang 任务用 `--gcc-install-dir=` 指明[1]。
 - **macOS/Apple Clang**：版本号与上游 LLVM 不对齐（Apple Clang 15 ≈ LLVM 16）。`std::format`/`std::print` 需 `-mmacosx-version-min=13.3`，否则链接期或运行期崩溃；CI 用 macos-15 + Xcode16，并统一设置部署目标[1]。
 - **路径/文件系统**：只用 `std::filesystem`，不假设大小写敏感；demo 输出目录用 `std::filesystem::temp_directory_path()`。
@@ -498,7 +512,7 @@ endforeach()
 
 **构建矩阵**：3 平台 × 多编译器 × 2 构建类型。要点：
 - Linux：GCC 14 + Clang 19（固定组合避开 Clang+libstdc++ 版本错配）[1]。
-- Windows：MSVC（VS2022 17.9+，工具集 19.39+）+ 可选 MinGW。
+- Windows：MSVC 生成工具 **14.52**（编译器 19.52 / `_MSC_VER` 1952，VS 2026 18.12）+ 可选 MinGW；runner 镜像需预装 VS 2026 与 MSVC 14.52 组件，否则在 workflow 里用 Visual Studio Installer 显式安装。低版本 MSVC 仅作 compat 降级验证任务，不进主矩阵。
 - macOS：macos-15 + Xcode16（Apple Clang 16，支持 deducing this），设 `-mmacosx-version-min=13.3`。
 - 构建类型：Debug + Release（Release 开 LTO 可选）。
 
@@ -514,7 +528,7 @@ jobs:
         include:
           - {os: ubuntu-24.04, cc: gcc-14,   cxx: g++-14,        gen: Ninja}
           - {os: ubuntu-24.04, cc: clang-19, cxx: clang++-19,     gen: Ninja}
-          - {os: windows-2022, cc: cl,       cxx: cl,            gen: "Visual Studio 17 2022"}
+          - {os: windows-latest, cc: cl,     cxx: cl,            gen: Ninja}   # VS 2026 / MSVC 14.52；Ninja 规避 VS18 生成器需 CMake 4.2+
           - {os: macos-15,     cc: clang,   cxx: clang++,        gen: Ninja}
         build_type: [Debug, Release]
     runs-on: ${{ matrix.os }}
@@ -534,11 +548,13 @@ jobs:
         run: ctest --preset ci-${{ matrix.build_type }} --output-on-failure
 ```
 
+> Windows 条目选 Ninja 而非 `Visual Studio 18 2026` 生成器，是为了让 CMake 3.28+ 即可跑主矩阵；若改用 VS18 生成器，镜像需自带 CMake 4.2+ 并显式选 `v145` 工具集[20]。CI 中用 `_MSC_VER` / `MSVC_TOOLSET_VERSION` 断言为 1952 / 145，避免误装旧工具集[21]。
+
 **独立任务**：
 - `sanitizers.yml`：asan+ubsan（Linux GCC/Clang）、tsan（单独任务，因与 asan 互斥）、lsan。用 `CPP23P_SANITIZER` 选项驱动。
 - `coverage.yml`：GCC + `--coverage`，lcov/gcovr 生成报告，上传 Codecov；阈值建议行覆盖 ≥ 85%。
 - `clang-tidy.yml`：增量扫描 PR；`clang-format` 用 `clang-format-diff` 检查格式。
-- `modules.yml`（可选）：单独任务验证 `CPP23P_BUILD_MODULES=ON` 在 Ninja+GCC14/Clang19/MSVC 下可构建。
+- `modules.yml`（可选）：单独任务验证 `CPP23P_BUILD_MODULES=ON` 在 Ninja + GCC14 / Clang19 / MSVC 14.52 下可构建；14.52 对 C++ modules 的诊断、依赖场景与链接期反馈有明显改进，是模块变体的首选验证平台[18]。
 
 **CMakePresets.json（版本 10）要点**：
 
@@ -632,7 +648,7 @@ manifest.json 是模式元数据的**唯一事实源**：CMake 用它注册 targ
 
 **目标**：Modules 作为"可选变体"可构建；文档齐全。
 **交付物**：`modules/cpp23p.cppm` + 各模式 `variants/modules.cppm`、ModulesSupport.cmake 完善、Doxygen 配置、模式索引页、ADR 补齐、`scripts/gen_docs.py` 与 `check_snippets.py`。
-**验收标准**：`CPP23P_BUILD_MODULES=ON` 在 Ninja+GCC14 / Clang19 / MSVC 下至少一种组合构建成功；文档索引与 manifest 一致；README 片段与仓库代码一致（脚本校验通过）。
+**验收标准**：`CPP23P_BUILD_MODULES=ON` 在 Ninja+GCC14 / Clang19 / MSVC 14.52 下至少一种组合构建成功；文档索引与 manifest 一致；README 片段与仓库代码一致（脚本校验通过）。
 
 ### 阶段 6：硬化与发布（1 周）
 
@@ -706,3 +722,32 @@ manifest.json 是模式元数据的**唯一事实源**：CMake 用它注册 targ
 
 [15] https://cppref.cc/docs/cpp/library/compiler_support/23
 > "Explicit object member functions (deducing this) ... __cpp_explicit_this_parameter = 202110L ... GCC 14, Clang 18, MSVC 19.32* (VS 2022 17.2) (partial)*"
+
+[16] https://learn.microsoft.com/zh-cn/cpp/overview/compiler-versions?view=msvc-180
+> "从 Visual Studio 2026 开始，MSVC 版本控制与 Visual Studio 版本控制分离"；"14.50 / _MSC_VER 1950 … 14.51 / 1951 … 14.52 / 1952"；"新的 MSVC 版本-14.51/1951、14.52/1952 等，每六个月发货一次"
+
+[17] https://learn.microsoft.com/zh-cn/cpp/overview/what-s-new-for-msvc?view=msvc-180
+> "2025 年 11 月发布的 Visual Studio 2026 版本 18.0 中引入…随附了适用于 MSBuild C++ 项目的 v145 平台工具集、MSVC 生成工具版本 14.50"；"若要访问所有新的语言特性，请通过 /std:c++latest 进行构建。或者…使用 /std:c++23preview"
+
+[18] https://devblogs.microsoft.com/cppblog/msvc-build-tools-version-14-52-now-generally-available
+> "14.52 … available with Visual Studio 2026 version 18.12 on the Stable Channel and Visual Studio 2026 LTSC version 18.11, both released on November 10"；"C++23 is ready for production use through /std:c++23, and the Standard Library is C++23 feature complete"；"14.52 greatly improves the reliability of C++ modules"
+
+[19] https://devblogs.microsoft.com/cppblog?p=36397
+> "C++23 Support in MSVC Build Tools 14.51…Once the remaining C++23 features are completed, the /std:c++23 switch will be added in upcoming MSVC Build Tools 14.52 Preview releases. At that point in time, /std:c++23preview will be deprecated"
+
+[20] https://cmake.com.cn/cmake/help/v4.3/generator/Visual%20Studio%2018%202026.html
+> "Visual Studio 18 2026…版本 4.2 中添加"；"默认情况下，会选择随 VS 18 2026 附带的 v145 工具集"
+
+[21] https://cmake.org/cmake/help/latest/variable/MSVC_TOOLSET_VERSION.html
+> "145 VS 2026 (18.0)"；"Compiler versions newer than those known to CMake will be reported as the latest known toolset version"
+
+[22] https://learn.microsoft.com/zh-cn/cpp/error-messages/compiler-warnings/compiler-warnings-by-compiler-version
+> "MSVC 版本 14.52 | 19.52；MSVC 版本 14.51 | 19.51；Visual Studio 2026 版本 18.0 | 19.45"；"Visual Studio 2022 版本 17.9 | 19.39"
+
+[23] https://github.com/microsoft/STL （tag `msvc-build-tools-14.52`）
+> "MSVC Build Tools 14.52 — This shipped in VS 2026 18.12. The STL is C++23 feature complete."
+
+[24] https://learn.microsoft.com/zh-cn/cpp/overview/msvc-conformance-improvements?view=msvc-140
+> "MSVC 生成工具 v14.50 … 此版本首先随 Visual Studio 2026 版本 18.0 一起提供，包括 MSVC 编译器版本 19.50"；"MSVC 生成工具 v14.51 中的 C++23 支持"
+
+> 口径说明：[1][11][15] 中的「MSVC 19.32*/19.39/19.40+」是 VS2022 时代的**编译器版本号**口径，仍可作历史最低门槛参考；本规划已采纳 [16][17][18][19][24] 的 VS2026 新口径（生成工具 14.5x ↔ 编译器 19.5x ↔ `_MSC_VER` 195x）。[22] 中「VS 2026 18.0 | 19.45」属按 IDE 版本记法的另一张表，与 [16][24] 的 19.50 不一致，故 CI 用 `_MSC_VER` / `MSVC_TOOLSET_VERSION` 断言实际工具集，而非比对编译器版本号。

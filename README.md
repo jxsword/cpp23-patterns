@@ -12,7 +12,9 @@ C++23 语境下 GoF 23 种设计模式的「活文档与参考实现库」：每
 
 ## 技术基线
 
-C++23 / CMake ≥ 3.28 / GCC 14+ / Clang 19+（libstdc++ 14）/ MSVC 19.39+（VS 17.9+），跨平台 Windows、Linux、macOS。
+C++23 / CMake ≥ 3.28（Ninja + 模块扫描下限；`Visual Studio 18 2026` 生成器需 4.2+）/ GCC 14+ / Clang 19+（libstdc++ 14）/ MSVC 生成工具 14.52+（编译器 19.52、`_MSC_VER` 1952，随 VS 2026 18.12 / 18.11 LTSC 发布），跨平台 Windows、Linux、macOS。
+
+> VS 2026 起 MSVC 生成工具版本（14.5x，v145 工具集）与 VS 版本（18.x）分离；14.52 才提供 `/std:c++23` 且宣布 STL「C++23 feature complete」。详见规划文档 1.3 节。
 
 ## 后续
 
