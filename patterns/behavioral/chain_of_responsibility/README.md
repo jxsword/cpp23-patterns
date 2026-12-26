@@ -86,7 +86,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_chain_of_responsibility
-./build/debug/demos/behavioral/chain_of_responsibility_demo
+./build/debug/patterns/behavioral/chain_of_responsibility/cpp23p_demo_chain_of_responsibility
 ctest --preset ci-debug -R chain_of_responsibility
 ```
 

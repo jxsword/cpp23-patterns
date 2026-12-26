@@ -86,7 +86,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_abstract_factory
-./build/debug/demos/creational/abstract_factory_demo
+./build/debug/patterns/creational/abstract_factory/cpp23p_demo_abstract_factory
 ctest --preset ci-debug -R abstract_factory
 ```
 

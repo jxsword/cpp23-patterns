@@ -86,7 +86,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_facade
-./build/debug/demos/structural/facade_demo
+./build/debug/patterns/structural/facade/cpp23p_demo_facade
 ctest --preset ci-debug -R facade
 ```
 

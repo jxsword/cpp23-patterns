@@ -34,7 +34,7 @@ VS 2026 起 MSVC 生成工具版本（14.5x，v145 工具集）与 VS 版本（1
 cmake --preset ci-debug
 cmake --build --preset ci-debug
 ctest --preset ci-debug --output-on-failure
-./build/debug/demos/creational/builder_demo
+./build/debug/patterns/creational/builder/cpp23p_demo_builder
 ```
 
 模块变体（需 GCC14+/MSVC14.52+ + CMake 3.28+ + Ninja）：
@@ -155,7 +155,7 @@ DOCS["docs/BUILD_GUIDE.md"] = r'''# 构建指南
 | `ci-debug` | Debug + `-Werror` + 测试 |
 | `ci-release` | Release + `-Werror` |
 | `ci-modules` | 命名模块变体（需 Ninja + CMake 3.28+） |
-| `ci-asan` | ASan/UBSan |
+| `ci-asan` | ASan（UBSan 可用 `CPP23P_SANITIZER=ubsan` 另配） |
 
 ```bash
 cmake --preset ci-debug -DCMAKE_CXX_COMPILER=g++-14

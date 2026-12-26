@@ -92,7 +92,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_command
-./build/debug/demos/behavioral/command_demo
+./build/debug/patterns/behavioral/command/cpp23p_demo_command
 ctest --preset ci-debug -R command
 ```
 

@@ -442,14 +442,15 @@ STATIC["CMakePresets.json"] = r'''{
     {"name": "ci-modules", "displayName": "Named modules (gated)", "generator": "Ninja",
      "binaryDir": "${sourceDir}/build/modules",
      "cacheVariables": {"CPP23P_BUILD_MODULES": "ON"}},
-    {"name": "ci-asan", "displayName": "ASan+UBSan", "generator": "Ninja",
+    {"name": "ci-asan", "displayName": "ASan", "generator": "Ninja",
      "binaryDir": "${sourceDir}/build/asan",
      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "CPP23P_SANITIZER": "asan"}}
   ],
   "buildPresets": [
     {"name": "ci-debug", "configurePreset": "ci-debug"},
     {"name": "ci-release", "configurePreset": "ci-release"},
-    {"name": "ci-modules", "configurePreset": "ci-modules"}
+    {"name": "ci-modules", "configurePreset": "ci-modules"},
+    {"name": "ci-asan", "configurePreset": "ci-asan"}
   ],
   "testPresets": [
     {"name": "ci-debug", "configurePreset": "ci-debug", "output": {"outputOnFailure": true}}

@@ -92,7 +92,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_bridge
-./build/debug/demos/structural/bridge_demo
+./build/debug/patterns/structural/bridge/cpp23p_demo_bridge
 ctest --preset ci-debug -R bridge
 ```
 

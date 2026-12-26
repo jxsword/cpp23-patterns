@@ -86,7 +86,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_strategy
-./build/debug/demos/behavioral/strategy_demo
+./build/debug/patterns/behavioral/strategy/cpp23p_demo_strategy
 ctest --preset ci-debug -R strategy
 ```
 

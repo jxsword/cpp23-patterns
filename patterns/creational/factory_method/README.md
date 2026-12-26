@@ -92,7 +92,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_factory_method
-./build/debug/demos/creational/factory_method_demo
+./build/debug/patterns/creational/factory_method/cpp23p_demo_factory_method
 ctest --preset ci-debug -R factory_method
 ```
 

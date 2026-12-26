@@ -29,7 +29,7 @@ VS 2026 起 MSVC 生成工具版本（14.5x，v145 工具集）与 VS 版本（1
 cmake --preset ci-debug
 cmake --build --preset ci-debug
 ctest --preset ci-debug --output-on-failure
-./build/debug/demos/creational/builder_demo
+./build/debug/patterns/creational/builder/cpp23p_demo_builder
 ```
 
 模块变体（需 GCC14+/MSVC14.52+ + CMake 3.28+ + Ninja）：

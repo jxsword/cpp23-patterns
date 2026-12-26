@@ -86,7 +86,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_memento
-./build/debug/demos/behavioral/memento_demo
+./build/debug/patterns/behavioral/memento/cpp23p_demo_memento
 ctest --preset ci-debug -R memento
 ```
 

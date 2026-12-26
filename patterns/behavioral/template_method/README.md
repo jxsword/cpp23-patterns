@@ -80,7 +80,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_template_method
-./build/debug/demos/behavioral/template_method_demo
+./build/debug/patterns/behavioral/template_method/cpp23p_demo_template_method
 ctest --preset ci-debug -R template_method
 ```
 

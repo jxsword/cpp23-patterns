@@ -92,7 +92,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_composite
-./build/debug/demos/structural/composite_demo
+./build/debug/patterns/structural/composite/cpp23p_demo_composite
 ctest --preset ci-debug -R composite
 ```
 

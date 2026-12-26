@@ -92,7 +92,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_proxy
-./build/debug/demos/structural/proxy_demo
+./build/debug/patterns/structural/proxy/cpp23p_demo_proxy
 ctest --preset ci-debug -R proxy
 ```
 

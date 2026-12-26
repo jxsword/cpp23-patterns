@@ -785,6 +785,7 @@ cpp23-patterns/  # C++23 设计模式全覆盖项目根目录
 ├── CMakeLists.txt  # 顶层构建入口：C++23、选项、探针与测试注册
 ├── CMakePresets.json  # 配置/构建/测试预设（平台 × 编译器矩阵）
 ├── CONTRIBUTING.md  # 贡献流程：分支、提交、编码与文档规范
+├── code-readme.md  # 面向新开发者的源码阅读与上手指南（本文档体系入口）
 ├── README.md  # 项目概览、目录导航与技术基线
 └── vcpkg.json  # vcpkg manifest 依赖声明（可选路径）
 ```

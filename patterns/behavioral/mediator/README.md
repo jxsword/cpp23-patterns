@@ -86,7 +86,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_mediator
-./build/debug/demos/behavioral/mediator_demo
+./build/debug/patterns/behavioral/mediator/cpp23p_demo_mediator
 ctest --preset ci-debug -R mediator
 ```
 

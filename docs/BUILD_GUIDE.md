@@ -15,7 +15,7 @@
 | `ci-debug` | Debug + `-Werror` + 测试 |
 | `ci-release` | Release + `-Werror` |
 | `ci-modules` | 命名模块变体（需 Ninja + CMake 3.28+） |
-| `ci-asan` | ASan/UBSan |
+| `ci-asan` | ASan（UBSan 可用 `CPP23P_SANITIZER=ubsan` 另配） |
 
 ```bash
 cmake --preset ci-debug -DCMAKE_CXX_COMPILER=g++-14

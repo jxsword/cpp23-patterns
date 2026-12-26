@@ -92,7 +92,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_flyweight
-./build/debug/demos/structural/flyweight_demo
+./build/debug/patterns/structural/flyweight/cpp23p_demo_flyweight
 ctest --preset ci-debug -R flyweight
 ```
 

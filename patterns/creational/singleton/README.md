@@ -76,7 +76,7 @@ flowchart LR
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_singleton
-./build/debug/demos/creational/singleton_demo
+./build/debug/patterns/creational/singleton/cpp23p_demo_singleton
 ctest --preset ci-debug -R singleton
 ```
 

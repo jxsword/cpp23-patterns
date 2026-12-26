@@ -182,7 +182,7 @@ def pattern_readme(pat):
 
 ```bash
 cmake --preset ci-debug && cmake --build --preset ci-debug --target cpp23p_demo_{pat['id']}
-./build/debug/demos/{pat['group']}/{pat['id']}_demo
+./build/debug/patterns/{pat['group']}/{pat['id']}/cpp23p_demo_{pat['id']}
 ctest --preset ci-debug -R {pat['id']}
 ```
 
@@ -211,6 +211,7 @@ if(CPP23P_BUILD_DEMOS)
     ${{CMAKE_SOURCE_DIR}}/demos/{pat['group']}/{pat['id']}_demo.cpp)
   target_link_libraries(cpp23p_demo_{pat['id']} PRIVATE cpp23p_{pat['id']})
   cpp23p_set_warnings(cpp23p_demo_{pat['id']})
+  cpp23p_set_sanitizer(cpp23p_demo_{pat['id']})
 endif()
 
 if(CPP23P_BUILD_TESTS)
@@ -218,6 +219,7 @@ if(CPP23P_BUILD_TESTS)
     ${{CMAKE_SOURCE_DIR}}/tests/unit/{pat['group']}/{pat['id']}_test.cpp)
   target_link_libraries(cpp23p_test_{pat['id']} PRIVATE cpp23p_{pat['id']})
   cpp23p_set_warnings(cpp23p_test_{pat['id']})
+  cpp23p_set_sanitizer(cpp23p_test_{pat['id']})
   add_test(NAME {pat['group']}.{pat['id']} COMMAND cpp23p_test_{pat['id']})
 endif()
 """
