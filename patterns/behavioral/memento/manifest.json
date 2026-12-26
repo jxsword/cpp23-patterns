@@ -1,0 +1,90 @@
+{
+  "id": "memento",
+  "name": "Memento",
+  "group": "behavioral",
+  "intent": "在不破坏封装的前提下捕获对象内部状态，并在之外保存以便恢复",
+  "topic": "编辑器快照",
+  "applicable_when": [
+    "撤销/快照/事务回滚",
+    "状态历史需外部保管"
+  ],
+  "avoid_when": [
+    "状态很小且可重建",
+    "快照内存开销不可接受"
+  ],
+  "participants": [
+    "Originator",
+    "Memento",
+    "Caretaker"
+  ],
+  "expect": "memento",
+  "implementations": [
+    {
+      "variant": "classic",
+      "file": "variants/classic.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/memento/variants/classic.hpp",
+      "label": "传统 OOP 基线（虚函数 / 继承 / 多态）",
+      "recommended": false,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::memento::variants::classic"
+    },
+    {
+      "variant": "concepts",
+      "file": "variants/concepts.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/memento/variants/concepts.hpp",
+      "label": "C++20 concepts 约束 + 编译期 static_assert",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::memento::variants::concepts"
+    },
+    {
+      "variant": "crtp",
+      "file": "variants/crtp.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/memento/variants/crtp.hpp",
+      "label": "CRTP 静态多态（零虚函数开销）",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::memento::variants::crtp"
+    },
+    {
+      "variant": "ranges",
+      "file": "variants/ranges.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/memento/variants/ranges.hpp",
+      "label": "ranges / views 函数式管线",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::memento::variants::ranges"
+    },
+    {
+      "variant": "modules",
+      "file": "variants/modules.cppm",
+      "impl_file": "variants/modules.cppm",
+      "label": "C++20/23 命名模块分区（特性门控）",
+      "recommended": true,
+      "build": "gated",
+      "namespace": "cpp23p::patterns::behavioral::memento::variants::modules"
+    },
+    {
+      "variant": "coroutine",
+      "file": "variants/coroutine.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/memento/variants/coroutine.hpp",
+      "label": "coroutines / generator 惰性序列",
+      "recommended": false,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::memento::variants::coroutine"
+    },
+    {
+      "variant": "value_semantics",
+      "file": "variants/value_semantics.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/memento/variants/value_semantics.hpp",
+      "label": "值语义 + variant / expected 错误通道",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::memento::variants::value_semantics"
+    }
+  ],
+  "diagrams": {
+    "plantuml": "diagram.puml",
+    "mermaid": "diagram.mmd"
+  }
+}

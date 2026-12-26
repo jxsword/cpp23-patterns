@@ -1,0 +1,89 @@
+{
+  "id": "template_method",
+  "name": "Template Method",
+  "group": "behavioral",
+  "intent": "定义算法骨架，将一些步骤延迟到子类",
+  "topic": "数据导入流水线",
+  "applicable_when": [
+    "流程固定、步骤可变",
+    "框架钩子/生命周期回调"
+  ],
+  "avoid_when": [
+    "流程本身也需要变化（用 Strategy）",
+    "只有一两个步骤"
+  ],
+  "participants": [
+    "AbstractClass",
+    "ConcreteClass"
+  ],
+  "expect": "template",
+  "implementations": [
+    {
+      "variant": "classic",
+      "file": "variants/classic.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/template_method/variants/classic.hpp",
+      "label": "传统 OOP 基线（虚函数 / 继承 / 多态）",
+      "recommended": false,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::template_method::variants::classic"
+    },
+    {
+      "variant": "concepts",
+      "file": "variants/concepts.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/template_method/variants/concepts.hpp",
+      "label": "C++20 concepts 约束 + 编译期 static_assert",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::template_method::variants::concepts"
+    },
+    {
+      "variant": "crtp",
+      "file": "variants/crtp.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/template_method/variants/crtp.hpp",
+      "label": "CRTP 静态多态（零虚函数开销）",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::template_method::variants::crtp"
+    },
+    {
+      "variant": "ranges",
+      "file": "variants/ranges.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/template_method/variants/ranges.hpp",
+      "label": "ranges / views 函数式管线",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::template_method::variants::ranges"
+    },
+    {
+      "variant": "modules",
+      "file": "variants/modules.cppm",
+      "impl_file": "variants/modules.cppm",
+      "label": "C++20/23 命名模块分区（特性门控）",
+      "recommended": true,
+      "build": "gated",
+      "namespace": "cpp23p::patterns::behavioral::template_method::variants::modules"
+    },
+    {
+      "variant": "coroutine",
+      "file": "variants/coroutine.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/template_method/variants/coroutine.hpp",
+      "label": "coroutines / generator 惰性序列",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::template_method::variants::coroutine"
+    },
+    {
+      "variant": "value_semantics",
+      "file": "variants/value_semantics.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/template_method/variants/value_semantics.hpp",
+      "label": "值语义 + variant / expected 错误通道",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::template_method::variants::value_semantics"
+    }
+  ],
+  "diagrams": {
+    "plantuml": "diagram.puml",
+    "mermaid": "diagram.mmd"
+  }
+}

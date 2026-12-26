@@ -1,0 +1,23 @@
+@startuml chain_of_responsibility_class
+' Chain of Responsibility — GoF behavioral 模式经典结构
+' 意图: 使多个对象都有机会处理请求，避免请求发送者与接收者耦合
+skinparam classAttributeIconSize 0
+title Chain of Responsibility (behavioral) — classic 基线类图
+
+class "Handler" as C0 {
+  +chain_of_responsibility_operation()
+}
+class "ConcreteHandler" as C1 {
+  +chain_of_responsibility_operation()
+}
+class "Client" as C2 {
+  +chain_of_responsibility_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

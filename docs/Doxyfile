@@ -1,0 +1,11 @@
+PROJECT_NAME           = "cpp23-patterns"
+PROJECT_BRIEF          = "GoF 23 patterns, 7 modern C++23 implementations each"
+OUTPUT_DIRECTORY       = docs/generated
+INPUT                  = compat util patterns demos tests modules
+FILE_PATTERNS          = *.hpp *.cpp *.cppm *.md
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+USE_MDFILE_AS_MAINPAGE = README.md
+HAVE_DOT               = YES

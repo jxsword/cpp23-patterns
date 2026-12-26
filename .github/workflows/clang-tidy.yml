@@ -1,0 +1,9 @@
+name: clang-tidy
+on: [pull_request]
+jobs:
+  tidy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build/tidy -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - run: clang-tidy -p build/tidy $(git diff --name-only --diff-filter=ACM origin/main -- '*.cpp' '*.hpp')

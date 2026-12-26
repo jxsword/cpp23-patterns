@@ -1,0 +1,20 @@
+flowchart LR
+%% Factory Method — creational 模式流程与变体映射
+    Client["Client / demo"] --> M["Factory Method 机制"]
+    R0["Creator"]
+    R1["ConcreteCreator"]
+    R2["Product"]
+    R3["ConcreteProduct"]
+    M --> R0
+    R0 --> R1
+    R1 --> R2
+    R2 --> R3
+    M --> Impl["全部 7 实现单元"]
+    M --> V0['classic']
+    M --> V1['concepts']
+    M --> V2['crtp']
+    M --> V3['ranges']
+    M --> V4['modules']
+    M --> V5['coroutine']
+    M --> V6['value_semantics']
+    Impl --> Out["run_demo() 输出"]

@@ -1,0 +1,12 @@
+# behavioral: 11 模式，每模式 7 实现单元
+cpp23p_register_pattern(behavioral chain_of_responsibility)
+cpp23p_register_pattern(behavioral command)
+cpp23p_register_pattern(behavioral interpreter)
+cpp23p_register_pattern(behavioral iterator)
+cpp23p_register_pattern(behavioral mediator)
+cpp23p_register_pattern(behavioral memento)
+cpp23p_register_pattern(behavioral observer)
+cpp23p_register_pattern(behavioral state)
+cpp23p_register_pattern(behavioral strategy)
+cpp23p_register_pattern(behavioral template_method)
+cpp23p_register_pattern(behavioral visitor)

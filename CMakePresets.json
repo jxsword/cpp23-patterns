@@ -1,0 +1,28 @@
+{
+  "$schema": "https://cmake.org/cmake/help/latest/_downloads/schema.json",
+  "version": 10,
+  "$comment": "Ninja 为主生成器；VS 18 2026 生成器需 CMake 4.2+，见 docs/BUILD_GUIDE.md",
+  "cmakeMinimumRequired": {"major": 3, "minor": 28, "patch": 0},
+  "configurePresets": [
+    {"name": "ci-debug", "displayName": "Debug + Werror", "generator": "Ninja",
+     "binaryDir": "${sourceDir}/build/debug",
+     "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "CPP23P_WERROR": "ON", "CPP23P_BUILD_TESTS": "ON"}},
+    {"name": "ci-release", "displayName": "Release + Werror", "generator": "Ninja",
+     "binaryDir": "${sourceDir}/build/release",
+     "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "CPP23P_WERROR": "ON"}},
+    {"name": "ci-modules", "displayName": "Named modules (gated)", "generator": "Ninja",
+     "binaryDir": "${sourceDir}/build/modules",
+     "cacheVariables": {"CPP23P_BUILD_MODULES": "ON"}},
+    {"name": "ci-asan", "displayName": "ASan+UBSan", "generator": "Ninja",
+     "binaryDir": "${sourceDir}/build/asan",
+     "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "CPP23P_SANITIZER": "asan"}}
+  ],
+  "buildPresets": [
+    {"name": "ci-debug", "configurePreset": "ci-debug"},
+    {"name": "ci-release", "configurePreset": "ci-release"},
+    {"name": "ci-modules", "configurePreset": "ci-modules"}
+  ],
+  "testPresets": [
+    {"name": "ci-debug", "configurePreset": "ci-debug", "output": {"outputOnFailure": true}}
+  ]
+}

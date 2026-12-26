@@ -1,0 +1,16 @@
+@startuml singleton_class
+' Singleton — GoF creational 模式经典结构
+' 意图: 保证一个类仅有一个实例，并提供一个访问它的全局点
+skinparam classAttributeIconSize 0
+title Singleton (creational) — classic 基线类图
+
+class "Singleton(Config)" as C0 {
+  +singleton_operation()
+}
+
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

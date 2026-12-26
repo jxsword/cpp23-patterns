@@ -1,0 +1,23 @@
+@startuml iterator_class
+' Iterator — GoF behavioral 模式经典结构
+' 意图: 提供一种方法顺序访问聚合对象各元素，而不暴露其内部表示
+skinparam classAttributeIconSize 0
+title Iterator (behavioral) — classic 基线类图
+
+class "Iterator" as C0 {
+  +iterator_operation()
+}
+class "ConcreteIterator" as C1 {
+  +iterator_operation()
+}
+class "Aggregate" as C2 {
+  +iterator_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

@@ -1,0 +1,90 @@
+{
+  "id": "chain_of_responsibility",
+  "name": "Chain of Responsibility",
+  "group": "behavioral",
+  "intent": "使多个对象都有机会处理请求，避免请求发送者与接收者耦合",
+  "topic": "请求审批链",
+  "applicable_when": [
+    "多级审批/中间件/异常处理",
+    "处理者顺序可运行时编排"
+  ],
+  "avoid_when": [
+    "只有一个处理者",
+    "必须保证有处理者且顺序固定"
+  ],
+  "participants": [
+    "Handler",
+    "ConcreteHandler",
+    "Client"
+  ],
+  "expect": "chain",
+  "implementations": [
+    {
+      "variant": "classic",
+      "file": "variants/classic.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/chain_of_responsibility/variants/classic.hpp",
+      "label": "传统 OOP 基线（虚函数 / 继承 / 多态）",
+      "recommended": false,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::chain_of_responsibility::variants::classic"
+    },
+    {
+      "variant": "concepts",
+      "file": "variants/concepts.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/chain_of_responsibility/variants/concepts.hpp",
+      "label": "C++20 concepts 约束 + 编译期 static_assert",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::chain_of_responsibility::variants::concepts"
+    },
+    {
+      "variant": "crtp",
+      "file": "variants/crtp.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/chain_of_responsibility/variants/crtp.hpp",
+      "label": "CRTP 静态多态（零虚函数开销）",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::chain_of_responsibility::variants::crtp"
+    },
+    {
+      "variant": "ranges",
+      "file": "variants/ranges.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/chain_of_responsibility/variants/ranges.hpp",
+      "label": "ranges / views 函数式管线",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::chain_of_responsibility::variants::ranges"
+    },
+    {
+      "variant": "modules",
+      "file": "variants/modules.cppm",
+      "impl_file": "variants/modules.cppm",
+      "label": "C++20/23 命名模块分区（特性门控）",
+      "recommended": true,
+      "build": "gated",
+      "namespace": "cpp23p::patterns::behavioral::chain_of_responsibility::variants::modules"
+    },
+    {
+      "variant": "coroutine",
+      "file": "variants/coroutine.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/chain_of_responsibility/variants/coroutine.hpp",
+      "label": "coroutines / generator 惰性序列",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::chain_of_responsibility::variants::coroutine"
+    },
+    {
+      "variant": "value_semantics",
+      "file": "variants/value_semantics.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/chain_of_responsibility/variants/value_semantics.hpp",
+      "label": "值语义 + variant / expected 错误通道",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::chain_of_responsibility::variants::value_semantics"
+    }
+  ],
+  "diagrams": {
+    "plantuml": "diagram.puml",
+    "mermaid": "diagram.mmd"
+  }
+}

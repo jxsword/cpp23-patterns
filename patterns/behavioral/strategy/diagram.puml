@@ -1,0 +1,23 @@
+@startuml strategy_class
+' Strategy — GoF behavioral 模式经典结构
+' 意图: 定义一系列算法，把它们封装起来并使它们可相互替换
+skinparam classAttributeIconSize 0
+title Strategy (behavioral) — classic 基线类图
+
+class "Strategy" as C0 {
+  +strategy_operation()
+}
+class "ConcreteStrategy" as C1 {
+  +strategy_operation()
+}
+class "Context" as C2 {
+  +strategy_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

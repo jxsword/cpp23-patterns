@@ -1,0 +1,10 @@
+# 运行时零依赖；Catch2 v3 可选（离线时用 util/include/cpp23p/test.hpp 的 mini 框架）。
+option(CPP23P_USE_CATCH2 "Use Catch2 v3 via FetchContent" OFF)
+if(CPP23P_USE_CATCH2 AND CPP23P_BUILD_TESTS)
+  include(FetchContent)
+  FetchContent_Declare(Catch2 GIT_REPOSITORY https://github.com/catchorg/Catch2.git GIT_TAG v3.7.1)
+  FetchContent_MakeAvailable(Catch2)
+endif()
+if(CPP23P_USE_VCPKG)
+  message(STATUS "vcpkg manifest mode: vcpkg.json")
+endif()

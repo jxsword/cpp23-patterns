@@ -1,0 +1,91 @@
+{
+  "id": "observer",
+  "name": "Observer",
+  "group": "behavioral",
+  "intent": "定义对象间一对多依赖，一个对象状态改变时所有依赖者得到通知并自动更新",
+  "topic": "温度传感订阅",
+  "applicable_when": [
+    "事件/信号/发布订阅",
+    "视图随模型刷新"
+  ],
+  "avoid_when": [
+    "订阅者极少且固定",
+    "要求严格的同步顺序与事务"
+  ],
+  "participants": [
+    "Subject",
+    "Observer",
+    "ConcreteSubject",
+    "ConcreteObserver"
+  ],
+  "expect": "observer",
+  "implementations": [
+    {
+      "variant": "classic",
+      "file": "variants/classic.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/observer/variants/classic.hpp",
+      "label": "传统 OOP 基线（虚函数 / 继承 / 多态）",
+      "recommended": false,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::observer::variants::classic"
+    },
+    {
+      "variant": "concepts",
+      "file": "variants/concepts.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/observer/variants/concepts.hpp",
+      "label": "C++20 concepts 约束 + 编译期 static_assert",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::observer::variants::concepts"
+    },
+    {
+      "variant": "crtp",
+      "file": "variants/crtp.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/observer/variants/crtp.hpp",
+      "label": "CRTP 静态多态（零虚函数开销）",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::observer::variants::crtp"
+    },
+    {
+      "variant": "ranges",
+      "file": "variants/ranges.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/observer/variants/ranges.hpp",
+      "label": "ranges / views 函数式管线",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::observer::variants::ranges"
+    },
+    {
+      "variant": "modules",
+      "file": "variants/modules.cppm",
+      "impl_file": "variants/modules.cppm",
+      "label": "C++20/23 命名模块分区（特性门控）",
+      "recommended": true,
+      "build": "gated",
+      "namespace": "cpp23p::patterns::behavioral::observer::variants::modules"
+    },
+    {
+      "variant": "coroutine",
+      "file": "variants/coroutine.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/observer/variants/coroutine.hpp",
+      "label": "coroutines / generator 惰性序列",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::observer::variants::coroutine"
+    },
+    {
+      "variant": "value_semantics",
+      "file": "variants/value_semantics.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/observer/variants/value_semantics.hpp",
+      "label": "值语义 + variant / expected 错误通道",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::observer::variants::value_semantics"
+    }
+  ],
+  "diagrams": {
+    "plantuml": "diagram.puml",
+    "mermaid": "diagram.mmd"
+  }
+}

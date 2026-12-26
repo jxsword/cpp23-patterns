@@ -1,0 +1,90 @@
+{
+  "id": "mediator",
+  "name": "Mediator",
+  "group": "behavioral",
+  "intent": "用一个中介对象封装一系列对象交互，使对象不必显式相互引用",
+  "topic": "聊天室消息中转",
+  "applicable_when": [
+    "多组件网状通信（对话框/聊天室）",
+    "想降低多对多耦合"
+  ],
+  "avoid_when": [
+    "交互只有两方且简单",
+    "中介可能演变成上帝对象"
+  ],
+  "participants": [
+    "Mediator",
+    "ConcreteMediator",
+    "Colleague"
+  ],
+  "expect": "mediator",
+  "implementations": [
+    {
+      "variant": "classic",
+      "file": "variants/classic.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/mediator/variants/classic.hpp",
+      "label": "传统 OOP 基线（虚函数 / 继承 / 多态）",
+      "recommended": false,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::mediator::variants::classic"
+    },
+    {
+      "variant": "concepts",
+      "file": "variants/concepts.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/mediator/variants/concepts.hpp",
+      "label": "C++20 concepts 约束 + 编译期 static_assert",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::mediator::variants::concepts"
+    },
+    {
+      "variant": "crtp",
+      "file": "variants/crtp.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/mediator/variants/crtp.hpp",
+      "label": "CRTP 静态多态（零虚函数开销）",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::mediator::variants::crtp"
+    },
+    {
+      "variant": "ranges",
+      "file": "variants/ranges.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/mediator/variants/ranges.hpp",
+      "label": "ranges / views 函数式管线",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::mediator::variants::ranges"
+    },
+    {
+      "variant": "modules",
+      "file": "variants/modules.cppm",
+      "impl_file": "variants/modules.cppm",
+      "label": "C++20/23 命名模块分区（特性门控）",
+      "recommended": true,
+      "build": "gated",
+      "namespace": "cpp23p::patterns::behavioral::mediator::variants::modules"
+    },
+    {
+      "variant": "coroutine",
+      "file": "variants/coroutine.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/mediator/variants/coroutine.hpp",
+      "label": "coroutines / generator 惰性序列",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::mediator::variants::coroutine"
+    },
+    {
+      "variant": "value_semantics",
+      "file": "variants/value_semantics.hpp",
+      "impl_file": "include/cpp23p/patterns/behavioral/mediator/variants/value_semantics.hpp",
+      "label": "值语义 + variant / expected 错误通道",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::behavioral::mediator::variants::value_semantics"
+    }
+  ],
+  "diagrams": {
+    "plantuml": "diagram.puml",
+    "mermaid": "diagram.mmd"
+  }
+}

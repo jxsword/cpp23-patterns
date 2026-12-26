@@ -1,0 +1,27 @@
+@startuml interpreter_class
+' Interpreter — GoF behavioral 模式经典结构
+' 意图: 给定语言，定义文法表示与解释器来解释句子
+skinparam classAttributeIconSize 0
+title Interpreter (behavioral) — classic 基线类图
+
+class "AbstractExpression" as C0 {
+  +interpreter_operation()
+}
+class "TerminalExpression" as C1 {
+  +interpreter_operation()
+}
+class "NonterminalExpression" as C2 {
+  +interpreter_operation()
+}
+class "Context" as C3 {
+  +interpreter_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

@@ -1,0 +1,12 @@
+flowchart LR
+    E["push / PR"] --> A["ci.yml"]
+    E --> B["sanitizers.yml"]
+    E --> C["coverage.yml"]
+    E --> D["clang-tidy.yml"]
+    E --> F["modules.yml"]
+    A --> M["3 平台 × 2 构建类型"]
+    B --> M2["asan + ubsan"]
+    C --> M3["gcovr ≥85%"]
+    D --> M4["增量 clang-format/tidy"]
+    F --> M5["23 个 .cppm"]
+    M & M2 & M3 & M4 & M5 --> OK["合入 main"]

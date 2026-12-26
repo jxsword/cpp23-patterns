@@ -1,0 +1,20 @@
+function(cpp23p_set_warnings tgt)
+  if(MSVC)
+    target_compile_options(${tgt} PRIVATE /W4 /permissive- /w44265 /w44287)
+    if(CPP23P_WERROR)
+      target_compile_options(${tgt} PRIVATE /WX)
+    endif()
+  else()
+    target_compile_options(${tgt} PRIVATE
+      -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast
+      -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference
+      -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough)
+    if(CPP23P_WERROR)
+      target_compile_options(${tgt} PRIVATE -Werror)
+    endif()
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+      target_compile_options(${tgt} PRIVATE -Wmisleading-indentation -Wduplicated-cond)
+      target_compile_options(${tgt} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fcoroutines>)
+    endif()
+  endif()
+endfunction()

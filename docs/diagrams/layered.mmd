@@ -1,0 +1,4 @@
+flowchart LR
+    A["demos / tests"] -->|依赖单向向下| B["patterns"]
+    B --> C["util / compat"]
+    B -. "模块变体二选一" .-> D["modules 门控"]

@@ -1,0 +1,23 @@
+@startuml memento_class
+' Memento — GoF behavioral 模式经典结构
+' 意图: 在不破坏封装的前提下捕获对象内部状态，并在之外保存以便恢复
+skinparam classAttributeIconSize 0
+title Memento (behavioral) — classic 基线类图
+
+class "Originator" as C0 {
+  +memento_operation()
+}
+class "Memento" as C1 {
+  +memento_operation()
+}
+class "Caretaker" as C2 {
+  +memento_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

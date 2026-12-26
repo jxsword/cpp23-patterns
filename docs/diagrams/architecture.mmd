@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph L4["示例层"]
+      DEMO["demos/ 23 demo"]
+      TEST["tests/ 23 test"]
+    end
+    subgraph L3["模式层 patterns/"]
+      CRE["creational 5"]
+      STR["structural 7"]
+      BEH["behavioral 11"]
+    end
+    subgraph L2["支撑层"]
+      UTL["util/ concepts·traits·test"]
+      CMP["compat/ expected·generator·flat_map·mdspan·print"]
+    end
+    subgraph L1["门控层"]
+      MOD["modules/ 23 × modules.cppm"]
+    end
+    DEMO --> CRE & STR & BEH
+    TEST --> CRE & STR & BEH
+    CRE & STR & BEH --> UTL
+    CRE & STR & BEH --> CMP
+    MOD -. CPP23P_BUILD_MODULES .-> CRE & STR & BEH

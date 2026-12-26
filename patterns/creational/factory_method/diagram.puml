@@ -1,0 +1,27 @@
+@startuml factory_method_class
+' Factory Method — GoF creational 模式经典结构
+' 意图: 定义创建对象的接口，让子类决定实例化哪一个类
+skinparam classAttributeIconSize 0
+title Factory Method (creational) — classic 基线类图
+
+class "Creator" as C0 {
+  +factory_method_operation()
+}
+class "ConcreteCreator" as C1 {
+  +factory_method_operation()
+}
+class "Product" as C2 {
+  +factory_method_operation()
+}
+class "ConcreteProduct" as C3 {
+  +factory_method_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

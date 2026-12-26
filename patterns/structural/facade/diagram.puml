@@ -1,0 +1,23 @@
+@startuml facade_class
+' Facade — GoF structural 模式经典结构
+' 意图: 为子系统中的一组接口提供一个一致的高层界面
+skinparam classAttributeIconSize 0
+title Facade (structural) — classic 基线类图
+
+class "Facade" as C0 {
+  +facade_operation()
+}
+class "SubsystemA/B/C" as C1 {
+  +facade_operation()
+}
+class "Client" as C2 {
+  +facade_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

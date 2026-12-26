@@ -1,0 +1,23 @@
+@startuml abstract_factory_class
+' Abstract Factory — GoF creational 模式经典结构
+' 意图: 提供一个创建一系列相关或相互依赖对象的接口，无需指定具体类
+skinparam classAttributeIconSize 0
+title Abstract Factory (creational) — classic 基线类图
+
+class "AbstractFactory" as C0 {
+  +abstract_factory_operation()
+}
+class "ConcreteFactory" as C1 {
+  +abstract_factory_operation()
+}
+class "AbstractProductA/B" as C2 {
+  +abstract_factory_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

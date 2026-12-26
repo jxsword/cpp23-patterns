@@ -1,0 +1,12 @@
+@startuml sequence_dispatch
+title 双分派与惰性序列时序（Visitor / Iterator 合成示意）
+participant Client
+participant "推荐实现" as Impl
+participant "variant / generator" as Core
+participant "run_demo()" as Out
+Client -> Impl : run_demo()
+Impl -> Core : visit() / co_yield
+Core --> Impl : 结果字符串
+Impl --> Out : return demo()
+Out --> Client : 断言含变体名与模式关键字
+@enduml

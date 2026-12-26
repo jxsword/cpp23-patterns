@@ -1,0 +1,27 @@
+@startuml visitor_class
+' Visitor — GoF behavioral 模式经典结构
+' 意图: 表示一个作用于某对象结构中各元素的操作，可在不改变元素类的前提下定义新操作
+skinparam classAttributeIconSize 0
+title Visitor (behavioral) — classic 基线类图
+
+class "Visitor" as C0 {
+  +visitor_operation()
+}
+class "ConcreteVisitor" as C1 {
+  +visitor_operation()
+}
+class "Element" as C2 {
+  +visitor_operation()
+}
+class "ObjectStructure" as C3 {
+  +visitor_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

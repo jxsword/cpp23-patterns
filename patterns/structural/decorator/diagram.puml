@@ -1,0 +1,27 @@
+@startuml decorator_class
+' Decorator — GoF structural 模式经典结构
+' 意图: 动态地给对象添加额外职责，比生成子类更灵活
+skinparam classAttributeIconSize 0
+title Decorator (structural) — classic 基线类图
+
+class "Component" as C0 {
+  +decorator_operation()
+}
+class "ConcreteComponent" as C1 {
+  +decorator_operation()
+}
+class "Decorator" as C2 {
+  +decorator_operation()
+}
+class "ConcreteDecorator" as C3 {
+  +decorator_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

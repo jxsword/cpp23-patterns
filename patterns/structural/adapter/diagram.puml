@@ -1,0 +1,27 @@
+@startuml adapter_class
+' Adapter — GoF structural 模式经典结构
+' 意图: 将一个类的接口转换成客户希望的另一个接口
+skinparam classAttributeIconSize 0
+title Adapter (structural) — classic 基线类图
+
+class "Target" as C0 {
+  +adapter_operation()
+}
+class "Adaptee" as C1 {
+  +adapter_operation()
+}
+class "Adapter" as C2 {
+  +adapter_operation()
+}
+class "Client" as C3 {
+  +adapter_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

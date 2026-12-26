@@ -1,0 +1,27 @@
+@startuml observer_class
+' Observer — GoF behavioral 模式经典结构
+' 意图: 定义对象间一对多依赖，一个对象状态改变时所有依赖者得到通知并自动更新
+skinparam classAttributeIconSize 0
+title Observer (behavioral) — classic 基线类图
+
+class "Subject" as C0 {
+  +observer_operation()
+}
+class "Observer" as C1 {
+  +observer_operation()
+}
+class "ConcreteSubject" as C2 {
+  +observer_operation()
+}
+class "ConcreteObserver" as C3 {
+  +observer_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

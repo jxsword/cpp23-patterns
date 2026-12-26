@@ -1,0 +1,5 @@
+{
+  "name": "cpp23-patterns",
+  "version-string": "0.1.0",
+  "dependencies": ["catch2"]
+}

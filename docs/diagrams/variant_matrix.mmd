@@ -1,0 +1,31 @@
+flowchart TB
+%% 23 模式 × 6 类现代变体推荐矩阵（★=推荐，○=全量补齐）
+    subgraph CREATIONAL["创建型"]
+      singleton["Singleton<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      factorymethod["Factory Method<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      abstractfactory["Abstract Factory<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:○, value_semantics:★"]
+      builder["Builder<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      prototype["Prototype<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:○, value_semantics:★"]
+    end
+    subgraph STRUCTURAL["结构型"]
+      adapter["Adapter<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      bridge["Bridge<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:○, value_semantics:★"]
+      composite["Composite<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      decorator["Decorator<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      facade["Facade<br/>concepts:○, crtp:○, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      flyweight["Flyweight<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:○, value_semantics:★"]
+      proxy["Proxy<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+    end
+    subgraph BEHAVIORAL["行为型"]
+      chainofresponsibility["Chain of Responsibility<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      command["Command<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      interpreter["Interpreter<br/>concepts:★, crtp:○, ranges:★, modules:★, coroutine:○, value_semantics:★"]
+      iterator["Iterator<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      mediator["Mediator<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      memento["Memento<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:○, value_semantics:★"]
+      observer["Observer<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      state["State<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      strategy["Strategy<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      templatemethod["Template Method<br/>concepts:★, crtp:★, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+      visitor["Visitor<br/>concepts:★, crtp:○, ranges:★, modules:★, coroutine:★, value_semantics:★"]
+    end

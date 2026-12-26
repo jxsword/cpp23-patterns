@@ -1,0 +1,11 @@
+flowchart TD
+    S["cmake --preset"] --> V{"CMake ≥ 3.28?"}
+    V -- 否 --> X["报错：命名模块需 3.28+"]
+    V -- 是 --> P["FeatureProbe 编译探针"]
+    P --> SCAN["全局 CXX_SCAN_FOR_MODULES=0"]
+    SCAN --> G{"CPP23P_BUILD_MODULES"}
+    G -- OFF --> H["头文件主干 + demo + test"]
+    G -- ON --> M["FILE_SET CXX_MODULES + Ninja/VS"]
+    H --> W["Warnings.cmake /WX 或 -Werror"]
+    M --> W
+    W --> B["build → ctest"]

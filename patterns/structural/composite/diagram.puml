@@ -1,0 +1,27 @@
+@startuml composite_class
+' Composite — GoF structural 模式经典结构
+' 意图: 将对象组合成树形结构以表示部分-整体层次，使客户一致对待单个与组合对象
+skinparam classAttributeIconSize 0
+title Composite (structural) — classic 基线类图
+
+class "Component" as C0 {
+  +composite_operation()
+}
+class "Leaf" as C1 {
+  +composite_operation()
+}
+class "Composite" as C2 {
+  +composite_operation()
+}
+class "Client" as C3 {
+  +composite_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

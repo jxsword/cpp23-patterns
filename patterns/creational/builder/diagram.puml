@@ -1,0 +1,27 @@
+@startuml builder_class
+' Builder — GoF creational 模式经典结构
+' 意图: 将一个复杂对象的构建与表示分离，使同样的构建过程可创建不同表示
+skinparam classAttributeIconSize 0
+title Builder (creational) — classic 基线类图
+
+class "Builder" as C0 {
+  +builder_operation()
+}
+class "ConcreteBuilder" as C1 {
+  +builder_operation()
+}
+class "Director" as C2 {
+  +builder_operation()
+}
+class "Product" as C3 {
+  +builder_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

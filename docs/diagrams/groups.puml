@@ -1,0 +1,17 @@
+@startuml gof_groups
+title GoF 23 模式三组分类
+package "创建型 5" {
+  [Singleton] [Factory Method] [Abstract Factory] [Builder] [Prototype]
+}
+package "结构型 7" {
+  [Adapter] [Bridge] [Composite] [Decorator] [Facade] [Flyweight] [Proxy]
+}
+package "行为型 11" {
+  [Chain of Responsibility] [Command] [Interpreter] [Iterator] [Mediator]
+  [Memento] [Observer] [State] [Strategy] [Template Method] [Visitor]
+}
+note right of "行为型 11"
+  每组模式均含 7 个实现单元
+  合计 23 × 7 = 161
+end note
+@enduml

@@ -1,0 +1,9 @@
+name: modules
+on: [push, pull_request]
+jobs:
+  modules:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset ci-modules -DCMAKE_CXX_COMPILER=g++-14
+      - run: cmake --build --preset ci-modules

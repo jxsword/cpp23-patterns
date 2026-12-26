@@ -1,0 +1,27 @@
+@startuml bridge_class
+' Bridge — GoF structural 模式经典结构
+' 意图: 将抽象部分与实现部分分离，使二者可独立变化
+skinparam classAttributeIconSize 0
+title Bridge (structural) — classic 基线类图
+
+class "Abstraction" as C0 {
+  +bridge_operation()
+}
+class "RefinedAbstraction" as C1 {
+  +bridge_operation()
+}
+class "Implementor" as C2 {
+  +bridge_operation()
+}
+class "ConcreteImplementor" as C3 {
+  +bridge_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

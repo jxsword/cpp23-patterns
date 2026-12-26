@@ -1,0 +1,19 @@
+@startuml template_method_class
+' Template Method — GoF behavioral 模式经典结构
+' 意图: 定义算法骨架，将一些步骤延迟到子类
+skinparam classAttributeIconSize 0
+title Template Method (behavioral) — classic 基线类图
+
+class "AbstractClass" as C0 {
+  +template_method_operation()
+}
+class "ConcreteClass" as C1 {
+  +template_method_operation()
+}
+C0 ..> C1 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

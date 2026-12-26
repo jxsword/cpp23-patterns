@@ -1,0 +1,27 @@
+@startuml proxy_class
+' Proxy — GoF structural 模式经典结构
+' 意图: 为其他对象提供一种代理以控制对这个对象的访问
+skinparam classAttributeIconSize 0
+title Proxy (structural) — classic 基线类图
+
+class "Subject" as C0 {
+  +proxy_operation()
+}
+class "RealSubject" as C1 {
+  +proxy_operation()
+}
+class "Proxy" as C2 {
+  +proxy_operation()
+}
+class "Client" as C3 {
+  +proxy_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+C2 ..> C3 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

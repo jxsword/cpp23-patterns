@@ -1,0 +1,23 @@
+@startuml state_class
+' State — GoF behavioral 模式经典结构
+' 意图: 允许对象在内部状态改变时改变行为，看起来像修改了类
+skinparam classAttributeIconSize 0
+title State (behavioral) — classic 基线类图
+
+class "Context" as C0 {
+  +state_operation()
+}
+class "State" as C1 {
+  +state_operation()
+}
+class "ConcreteState" as C2 {
+  +state_operation()
+}
+C0 ..> C1 : collaborates
+C1 ..> C2 : collaborates
+
+note right of C0
+  现代变体: concepts / crtp / ranges
+  modules / coroutine / value_semantics
+end note
+@enduml

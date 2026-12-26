@@ -1,0 +1,90 @@
+{
+  "id": "abstract_factory",
+  "name": "Abstract Factory",
+  "group": "creational",
+  "intent": "提供一个创建一系列相关或相互依赖对象的接口，无需指定具体类",
+  "topic": "UI 主题（按钮+复选框）",
+  "applicable_when": [
+    "同一产品族需一起切换（主题/平台）",
+    "要保证族内一致性"
+  ],
+  "avoid_when": [
+    "产品族只有一个维度",
+    "新增产品种类频繁（接口会膨胀）"
+  ],
+  "participants": [
+    "AbstractFactory",
+    "ConcreteFactory",
+    "AbstractProductA/B"
+  ],
+  "expect": "factory",
+  "implementations": [
+    {
+      "variant": "classic",
+      "file": "variants/classic.hpp",
+      "impl_file": "include/cpp23p/patterns/creational/abstract_factory/variants/classic.hpp",
+      "label": "传统 OOP 基线（虚函数 / 继承 / 多态）",
+      "recommended": false,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::creational::abstract_factory::variants::classic"
+    },
+    {
+      "variant": "concepts",
+      "file": "variants/concepts.hpp",
+      "impl_file": "include/cpp23p/patterns/creational/abstract_factory/variants/concepts.hpp",
+      "label": "C++20 concepts 约束 + 编译期 static_assert",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::creational::abstract_factory::variants::concepts"
+    },
+    {
+      "variant": "crtp",
+      "file": "variants/crtp.hpp",
+      "impl_file": "include/cpp23p/patterns/creational/abstract_factory/variants/crtp.hpp",
+      "label": "CRTP 静态多态（零虚函数开销）",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::creational::abstract_factory::variants::crtp"
+    },
+    {
+      "variant": "ranges",
+      "file": "variants/ranges.hpp",
+      "impl_file": "include/cpp23p/patterns/creational/abstract_factory/variants/ranges.hpp",
+      "label": "ranges / views 函数式管线",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::creational::abstract_factory::variants::ranges"
+    },
+    {
+      "variant": "modules",
+      "file": "variants/modules.cppm",
+      "impl_file": "variants/modules.cppm",
+      "label": "C++20/23 命名模块分区（特性门控）",
+      "recommended": true,
+      "build": "gated",
+      "namespace": "cpp23p::patterns::creational::abstract_factory::variants::modules"
+    },
+    {
+      "variant": "coroutine",
+      "file": "variants/coroutine.hpp",
+      "impl_file": "include/cpp23p/patterns/creational/abstract_factory/variants/coroutine.hpp",
+      "label": "coroutines / generator 惰性序列",
+      "recommended": false,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::creational::abstract_factory::variants::coroutine"
+    },
+    {
+      "variant": "value_semantics",
+      "file": "variants/value_semantics.hpp",
+      "impl_file": "include/cpp23p/patterns/creational/abstract_factory/variants/value_semantics.hpp",
+      "label": "值语义 + variant / expected 错误通道",
+      "recommended": true,
+      "build": "header-only",
+      "namespace": "cpp23p::patterns::creational::abstract_factory::variants::value_semantics"
+    }
+  ],
+  "diagrams": {
+    "plantuml": "diagram.puml",
+    "mermaid": "diagram.mmd"
+  }
+}

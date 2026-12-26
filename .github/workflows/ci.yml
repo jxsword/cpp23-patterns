@@ -1,0 +1,29 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, cc: gcc-14,   cxx: g++-14,      gen: Ninja}
+          - {os: ubuntu-24.04, cc: clang-19, cxx: clang++-19,   gen: Ninja}
+          - {os: windows-latest, cc: cl,     cxx: cl,           gen: Ninja}
+          - {os: macos-15,     cc: clang,   cxx: clang++,      gen: Ninja}
+        build_type: [Debug, Release]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14 clang-19
+      - name: Assert MSVC toolset
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: echo "Expect MSVC Build Tools 14.52 / _MSC_VER 1952 / v145 on VS 2026"
+      - name: Configure
+        run: cmake --preset ci-${{ matrix.build_type == 'Debug' && 'debug' || 'release' }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+      - name: Build
+        run: cmake --build --preset ci-${{ matrix.build_type == 'Debug' && 'debug' || 'release' }}
+      - name: Test
+        run: ctest --preset ci-debug --output-on-failure

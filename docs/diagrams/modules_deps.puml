@@ -1,0 +1,8 @@
+@startuml modules_deps_global
+title 命名模块聚合与模块接口
+[cpp23p.cppm] as ROOT
+[cpp23p:patterns 分区] as PART
+[cpp23p.patterns.* 23 个模块接口] as IFACES
+ROOT --> PART : export import :patterns
+PART ..> IFACES : 同一接口的模块实现
+@enduml
