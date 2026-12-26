@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.template_method;
 export namespace cpp23p::patterns::behavioral::template_method::variants::modules {
 inline std::string demo() { return "modules template_method exported skeleton"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

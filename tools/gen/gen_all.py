@@ -26,9 +26,13 @@ written = []
 def put(rel, content):
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    written.append(rel)
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            if f.read() == content:
+                return   # 幂等且不扰动构建系统看到的 mtime
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
-    written.append(rel)
 
 
 def main():

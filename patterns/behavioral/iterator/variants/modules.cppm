@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.iterator;
 export namespace cpp23p::patterns::behavioral::iterator::variants::modules {
 inline std::string demo() { return "modules iterator exported range"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

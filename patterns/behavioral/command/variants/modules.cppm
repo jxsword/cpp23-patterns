@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.command;
 export namespace cpp23p::patterns::behavioral::command::variants::modules {
 inline std::string demo() { return "modules command exported invoker"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

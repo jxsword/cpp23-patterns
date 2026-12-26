@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.state;
 export namespace cpp23p::patterns::behavioral::state::variants::modules {
 inline std::string demo() { return "modules state exported transition table"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

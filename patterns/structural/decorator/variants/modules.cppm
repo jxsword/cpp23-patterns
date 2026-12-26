@@ -29,5 +29,5 @@ export module cpp23p.patterns.structural.decorator;
 export namespace cpp23p::patterns::structural::decorator::variants::modules {
 inline std::string demo() { return "modules decorator exported wrapper"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

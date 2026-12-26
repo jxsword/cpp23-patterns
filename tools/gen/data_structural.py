@@ -210,7 +210,7 @@ cpp23p::compat::generator<std::string> traverse(const Node& n) {
   for (auto& k : n.kids) for (auto&& s : traverse(k)) co_yield s;   // 递归惰性遍历
 }
 inline std::string demo() {
-  Node root{"root", {{"leaf"}, {"branch", {{"leaf2"}}}}};
+  Node root{"root", {{"leaf", {}}, {"branch", {{"leaf2", {}}}}}};
   std::string out = "coroutine composite";
   for (auto&& s : traverse(root)) out += " " + s;
   return out;

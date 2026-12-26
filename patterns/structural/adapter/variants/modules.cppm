@@ -29,5 +29,5 @@ export module cpp23p.patterns.structural.adapter;
 export namespace cpp23p::patterns::structural::adapter::variants::modules {
 inline std::string demo() { return "modules adapter exported target interface"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

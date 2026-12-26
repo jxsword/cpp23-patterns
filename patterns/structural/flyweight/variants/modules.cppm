@@ -29,5 +29,5 @@ export module cpp23p.patterns.structural.flyweight;
 export namespace cpp23p::patterns::structural::flyweight::variants::modules {
 inline std::string demo() { return "modules flyweight exported shared pool"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

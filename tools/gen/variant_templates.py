@@ -64,7 +64,7 @@ def module_interface(pat, fragment):
             f"\nexport module cpp23p.patterns.{pat['group']}.{pat['id']};\n\n"
             f"export namespace {NS(pat)}::variants::modules {{\n"
             f"{fragment.strip()}\n\n"
-            f"export inline std::string run_demo() {{ return demo(); }}\n"
+            f"inline std::string run_demo() {{ return demo(); }}\n"
             f"}}  // namespace\n")
 
 

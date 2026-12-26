@@ -29,5 +29,5 @@ export module cpp23p.patterns.structural.facade;
 export namespace cpp23p::patterns::structural::facade::variants::modules {
 inline std::string demo() { return "modules facade single exported entry"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

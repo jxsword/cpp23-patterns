@@ -29,5 +29,5 @@ export module cpp23p.patterns.structural.composite;
 export namespace cpp23p::patterns::structural::composite::variants::modules {
 inline std::string demo() { return "modules composite exported component tree"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

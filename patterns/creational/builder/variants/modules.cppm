@@ -29,5 +29,5 @@ export module cpp23p.patterns.creational.builder;
 export namespace cpp23p::patterns::creational::builder::variants::modules {
 inline std::string demo() { return "modules builder exported fluent api"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

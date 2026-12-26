@@ -43,7 +43,7 @@ struct Room : Mediator {
     for (auto* p : peers) if (p->name != from) p->receive(from + ":" + msg); }
 };
 inline std::string demo() {
-  Room r; Colleague a{"a", &r}, b{"b", &r}; r.peers = {&a, &b};
+  Room r; Colleague a{"a", &r, {}}, b{"b", &r, {}}; r.peers = {&a, &b};
   a.say("hi");
   return "classic mediator " + b.inbox.front();
 }

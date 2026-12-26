@@ -30,7 +30,7 @@
 
 namespace cpp23p::patterns::behavioral::strategy::variants::classic {
 struct Strategy { virtual ~Strategy() = default; virtual std::string apply(std::string s) const = 0; };
-struct Upper : Strategy { std::string apply(std::string s) const override { for (auto& c : s) c = char(std::toupper((unsigned char)c)); return s; } };
+struct Upper : Strategy { std::string apply(std::string s) const override { for (auto& c : s) c = char(std::toupper(static_cast<unsigned char>(c))); return s; } };
 struct Reverse : Strategy { std::string apply(std::string s) const override { std::reverse(s.begin(), s.end()); return s; } };
 struct Context { std::unique_ptr<Strategy> s; std::string run(std::string v) const { return s->apply(std::move(v)); } };
 inline std::string demo() {

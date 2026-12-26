@@ -29,5 +29,5 @@ export module cpp23p.patterns.structural.bridge;
 export namespace cpp23p::patterns::structural::bridge::variants::modules {
 inline std::string demo() { return "modules bridge exported abstraction+implementor"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

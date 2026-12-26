@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.interpreter;
 export namespace cpp23p::patterns::behavioral::interpreter::variants::modules {
 inline std::string demo() { return "modules interpreter exported grammar"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

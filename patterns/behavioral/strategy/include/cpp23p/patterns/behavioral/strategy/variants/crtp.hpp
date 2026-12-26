@@ -30,7 +30,7 @@
 
 namespace cpp23p::patterns::behavioral::strategy::variants::crtp {
 template <class D> struct Context { std::string run(std::string v) const { return static_cast<const D&>(*this).apply(std::move(v)); } };
-struct Upper : Context<Upper> { std::string apply(std::string s) const { for (auto& c : s) c = char(std::toupper((unsigned char)c)); return s; } };
+struct Upper : Context<Upper> { std::string apply(std::string s) const { for (auto& c : s) c = char(std::toupper(static_cast<unsigned char>(c))); return s; } };
 inline std::string demo() { return "crtp strategy " + Upper{}.run("abc"); }
 
 inline std::string run_demo() { return demo(); }

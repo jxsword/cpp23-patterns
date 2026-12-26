@@ -19,12 +19,16 @@ include(cmake/FeatureProbe.cmake)
 include(cmake/Deps.cmake)
 include(cmake/PatternManifest.cmake)
 
+# enable_testing() 必须在各模式目录 add_test() 之前调用，否则 CTestTestfile.cmake 不含用例
+if(CPP23P_BUILD_TESTS)
+  enable_testing()
+endif()
+
 add_subdirectory(compat)
 add_subdirectory(util)
 add_subdirectory(patterns)
 add_subdirectory(demos)
 if(CPP23P_BUILD_TESTS)
-  enable_testing()
   add_subdirectory(tests)
 endif()
 if(CPP23P_BUILD_MODULES)

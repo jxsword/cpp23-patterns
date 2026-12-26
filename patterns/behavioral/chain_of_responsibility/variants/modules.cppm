@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.chain_of_responsibility;
 export namespace cpp23p::patterns::behavioral::chain_of_responsibility::variants::modules {
 inline std::string demo() { return "modules chain exported handler links"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

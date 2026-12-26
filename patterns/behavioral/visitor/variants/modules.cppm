@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.visitor;
 export namespace cpp23p::patterns::behavioral::visitor::variants::modules {
 inline std::string demo() { return "modules visitor exported acyclic visitor"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

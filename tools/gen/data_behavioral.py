@@ -276,7 +276,7 @@ struct Room : Mediator {
     for (auto* p : peers) if (p->name != from) p->receive(from + ":" + msg); }
 };
 inline std::string demo() {
-  Room r; Colleague a{"a", &r}, b{"b", &r}; r.peers = {&a, &b};
+  Room r; Colleague a{"a", &r, {}}, b{"b", &r, {}}; r.peers = {&a, &b};
   a.say("hi");
   return "classic mediator " + b.inbox.front();
 }''',
@@ -504,7 +504,7 @@ p(id="strategy", name="Strategy", group="behavioral",
   recs=["concepts","crtp","ranges","modules","coroutine","value_semantics"],
   classic=r'''
 struct Strategy { virtual ~Strategy() = default; virtual std::string apply(std::string s) const = 0; };
-struct Upper : Strategy { std::string apply(std::string s) const override { for (auto& c : s) c = char(std::toupper((unsigned char)c)); return s; } };
+struct Upper : Strategy { std::string apply(std::string s) const override { for (auto& c : s) c = char(std::toupper(static_cast<unsigned char>(c))); return s; } };
 struct Reverse : Strategy { std::string apply(std::string s) const override { std::reverse(s.begin(), s.end()); return s; } };
 struct Context { std::unique_ptr<Strategy> s; std::string run(std::string v) const { return s->apply(std::move(v)); } };
 inline std::string demo() {
@@ -518,7 +518,7 @@ template <StrategyLike S> std::string run(S s, std::string v) { return s.apply(s
 inline std::string demo() { static_assert(StrategyLike<Reverse>); return "concepts strategy " + run(Reverse{}, "abc"); }''',
   crtp=r'''
 template <class D> struct Context { std::string run(std::string v) const { return static_cast<const D&>(*this).apply(std::move(v)); } };
-struct Upper : Context<Upper> { std::string apply(std::string s) const { for (auto& c : s) c = char(std::toupper((unsigned char)c)); return s; } };
+struct Upper : Context<Upper> { std::string apply(std::string s) const { for (auto& c : s) c = char(std::toupper(static_cast<unsigned char>(c))); return s; } };
 inline std::string demo() { return "crtp strategy " + Upper{}.run("abc"); }''',
   ranges=r'''
 inline std::string demo() {
@@ -608,7 +608,7 @@ p(id="visitor", name="Visitor", group="behavioral",
 struct Num; struct Text;
 struct Visitor { virtual ~Visitor() = default; virtual std::string visit_num(const Num&) const = 0; virtual std::string visit_text(const Text&) const = 0; };
 struct Element { virtual ~Element() = default; virtual std::string accept(const Visitor& v) const = 0; };
-struct Num : Element { int v; std::string accept(const Visitor& v) const override { return v.visit_num(*this); } };
+struct Num : Element { int v; std::string accept(const Visitor& vis) const override { return vis.visit_num(*this); } };
 struct Text : Element { std::string s; std::string accept(const Visitor& v) const override { return v.visit_text(*this); } };
 struct Print : Visitor {
   std::string visit_num(const Num& n) const override { return "num" + std::to_string(n.v); }

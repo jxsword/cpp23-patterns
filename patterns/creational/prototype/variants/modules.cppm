@@ -29,5 +29,5 @@ export module cpp23p.patterns.creational.prototype;
 export namespace cpp23p::patterns::creational::prototype::variants::modules {
 inline std::string demo() { return "modules prototype exported clone"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

@@ -29,5 +29,5 @@ export module cpp23p.patterns.structural.proxy;
 export namespace cpp23p::patterns::structural::proxy::variants::modules {
 inline std::string demo() { return "modules proxy exported lazy subject"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

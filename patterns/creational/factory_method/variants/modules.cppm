@@ -29,5 +29,5 @@ export module cpp23p.patterns.creational.factory_method;
 export namespace cpp23p::patterns::creational::factory_method::variants::modules {
 inline std::string demo() { return "modules factory_method win-button (exported creator)"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

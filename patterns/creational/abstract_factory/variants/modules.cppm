@@ -29,5 +29,5 @@ export module cpp23p.patterns.creational.abstract_factory;
 export namespace cpp23p::patterns::creational::abstract_factory::variants::modules {
 inline std::string demo() { return "modules abstract_factory light-kit exported"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

@@ -8,6 +8,7 @@
 import concurrent.futures as cf
 import os
 import platform
+import shlex
 import subprocess
 import sys
 import time
@@ -22,8 +23,34 @@ STD = os.environ.get("STD", "-std=c++2b")
 VARIANTS = ["classic", "concepts", "crtp", "ranges", "coroutine", "value_semantics"]
 GROUPS = ["creational", "structural", "behavioral"]
 INC = os.path.join(TMP, "inc")
-COMMON = [CXX, STD, "-fcoroutines", "-I" + INC]   # 单一聚合 include 目录，跨 23 个模式目录
+# 单一聚合 include 目录，跨 23 个模式目录；EXTRA_FLAGS 供自定义工具链注入 sysroot 等
+EXTRA_FLAGS = shlex.split(os.environ.get("EXTRA_FLAGS", "-fcoroutines"))
+# 编译产物后处理（如非系统 glibc 时 patchelf 重定向 interpreter/rpath）
+PATCH_EXE = shlex.split(os.environ.get("PATCH_EXE", ""))
+COMMON = [CXX, STD] + EXTRA_FLAGS + ["-I" + INC]
 EXE_COMMON = COMMON
+PCH = os.environ.get("USE_PCH", "") == "1"
+
+
+def build_pch():
+    """把每个变体头共用的标准库/compat 头预编译成 PCH，避免 70 个 TU 重复解析。"""
+    hdr = os.path.join(TMP, "pch.hpp")
+    gch = hdr + ".gch"
+    sample = None
+    for root, _, files in os.walk("patterns"):
+        if "classic.hpp" in files and "include" in root:
+            sample = os.path.join(root, "classic.hpp")
+            break
+    incs = [l.strip() for l in open(sample, encoding="utf-8") if l.startswith("#include <")]
+    with open(hdr, "w", encoding="utf-8") as f:
+        f.write("\n".join(incs) + "\n")
+    r = run(COMMON + ["-x", "c++-header", hdr, "-o", gch])
+    if r.returncode != 0:
+        print("PCH build failed, fallback to plain mode", flush=True)
+        print(r.stderr[-800:], flush=True)
+        return False
+    globals()["EXE_COMMON"] = COMMON + ["-include", hdr]
+    return True
 
 
 def build_inc():
@@ -99,6 +126,10 @@ def build_run(kind, g, pid):
         b = run(EXE_COMMON + [src, "-o", exe])
         if b.returncode != 0:
             return kind, pid, "BUILD_FAIL", b.stderr[-1500:]
+        if PATCH_EXE:
+            p = run(PATCH_EXE + [exe])
+            if p.returncode != 0:
+                return kind, pid, "PATCH_FAIL", p.stderr[-600:]
         r = run([exe])
     except subprocess.TimeoutExpired:
         return kind, pid, "TIMEOUT", ""
@@ -112,14 +143,29 @@ def build_run(kind, g, pid):
 def main():
     t0 = time.time()
     ver = run([CXX, "--version"]).stdout.splitlines()[0]
+    if PCH:
+        print("building PCH ...", flush=True)
+        build_pch()
     tus = pattern_tus()
+    done = [0]
+    def syn_wrap(item):
+        r = syntax_one(item)
+        done[0] += 1
+        print(f"  syntax {done[0]}/{len(tus)+1} {r[0]} {'ok' if r[1].returncode==0 else 'FAIL'}", flush=True)
+        return r
     with cf.ThreadPoolExecutor(max_workers=3) as ex:
-        syn = list(ex.map(syntax_one, tus)) + [core_tu()]
+        syn = list(ex.map(syn_wrap, tus)) + [core_tu()]
     bad_syn = [(p, r.stderr[-1500:]) for p, r in syn if r.returncode != 0]
 
     jobs = [(k, g, pid) for g, pid in tus for k in ("demo", "test")]
+    done2 = [0]
+    def run_wrap(j):
+        r = build_run(*j)
+        done2[0] += 1
+        print(f"  exe {done2[0]}/{len(jobs)} {r[0]}/{r[1]} {r[2]}", flush=True)
+        return r
     with cf.ThreadPoolExecutor(max_workers=3) as ex:
-        results = list(ex.map(lambda j: build_run(*j), jobs))
+        results = list(ex.map(run_wrap, jobs))
     bad_run = [(k, p, s, msg) for k, p, s, msg in results if s != "OK"]
 
     secs = round(time.time() - t0, 1)
@@ -137,18 +183,21 @@ def main():
     report = f"""# 全量验证报告
 
 - 编译器：`{ver}`（沙盒实际可用工具链）
-- 编译开关：`{STD} -fcoroutines`（旧编译器上的 C++23 草案开关；完整基线由 CI 的 GCC14 / Clang19 / MSVC14.52 覆盖）
+- 编译开关：`{STD} {' '.join(EXTRA_FLAGS)}`（完整基线由 CI 的 GCC14 / Clang19 / MSVC14.52 覆盖）
+- PCH 加速：{'开启（共用标准库/compat 头预编译，仅加速解析，不改变各实现的 #include 覆盖）' if PCH else '关闭'}
+- 工具链注入方式：`CXX` / `STD` / `EXTRA_FLAGS` / `PATCH_EXE` 环境变量
 - 合并 TU 语法检查：**{len(syn) - len(bad_syn)}/{len(syn)}** 通过
   - 23 个「模式 TU」各包含该模式 6 个变体头 + 推荐入口，合计覆盖 **138 个变体实现头 + 23 个推荐入口**，并验证 7 个实现放在同一翻译单元不冲突
   - 1 个 core TU 覆盖 `compat/` 5 个垫片头 + `util/` 5 个工具头
 - 可执行构建并运行：**{len(results) - len(bad_run)}/{len(results)}** 通过（23 demo + 23 test）
 - demo 断言：每个 demo 输出 7 行（6 个可编译变体 + 推荐入口），共 161 行
 - test 断言：每个 test 13 条 `CPP23P_CHECK`（6 变体 × 2 + 推荐入口），共 299 条
-- 命名模块变体：23 个 `.cppm` 由 `CPP23P_BUILD_MODULES` 门控，不参与本次本机编译（需 GCC14+/MSVC14.52+ / CMake3.28+ / Ninja）
+- 命名模块变体：23 个 `.cppm` 由 `CPP23P_BUILD_MODULES` 门控，本脚本只编译头文件路径；模块接口实测见 `docs/MODULE_VERIFICATION_REPORT.md`（25/25）
 - 耗时：{secs}s · 平台：{platform.platform()}
 
-> 本机编译器低于规划基线，`std::expected / generator / flat_map / mdspan / print` 走 `compat/` 垫片；
-> 该验证证明 **全部 138 个可编译实现单元在降级路径上可编译、可运行**，完整 C++23 基线以 CI 矩阵为准。
+> 该验证覆盖 **全部 138 个可编译实现单元 + 23 个推荐入口** 的编译与运行；
+> 命名模块变体由 `tools/verify_modules.py` 单独验证，CMake/CTest 结果见 `docs/UBUNTU_GCC16_VALIDATION.md`。
+> 跨编译器（Clang19 / MSVC14.52）与三平台矩阵仍以 CI 为准。
 
 ## 失败明细
 

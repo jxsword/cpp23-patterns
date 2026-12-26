@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.strategy;
 export namespace cpp23p::patterns::behavioral::strategy::variants::modules {
 inline std::string demo() { return "modules strategy exported policy"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

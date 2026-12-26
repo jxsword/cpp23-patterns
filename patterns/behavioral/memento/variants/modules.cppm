@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.memento;
 export namespace cpp23p::patterns::behavioral::memento::variants::modules {
 inline std::string demo() { return "modules memento exported caretaker"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

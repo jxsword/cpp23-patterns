@@ -32,7 +32,7 @@ namespace cpp23p::patterns::behavioral::visitor::variants::classic {
 struct Num; struct Text;
 struct Visitor { virtual ~Visitor() = default; virtual std::string visit_num(const Num&) const = 0; virtual std::string visit_text(const Text&) const = 0; };
 struct Element { virtual ~Element() = default; virtual std::string accept(const Visitor& v) const = 0; };
-struct Num : Element { int v; std::string accept(const Visitor& v) const override { return v.visit_num(*this); } };
+struct Num : Element { int v; std::string accept(const Visitor& vis) const override { return vis.visit_num(*this); } };
 struct Text : Element { std::string s; std::string accept(const Visitor& v) const override { return v.visit_text(*this); } };
 struct Print : Visitor {
   std::string visit_num(const Num& n) const override { return "num" + std::to_string(n.v); }

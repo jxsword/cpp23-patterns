@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.mediator;
 export namespace cpp23p::patterns::behavioral::mediator::variants::modules {
 inline std::string demo() { return "modules mediator exported hub"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

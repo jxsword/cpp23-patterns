@@ -33,5 +33,5 @@ inline std::string demo() {
   return "modules singleton hits=" + std::to_string(++hits);
 }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace

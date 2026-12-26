@@ -29,5 +29,5 @@ export module cpp23p.patterns.behavioral.observer;
 export namespace cpp23p::patterns::behavioral::observer::variants::modules {
 inline std::string demo() { return "modules observer exported signal"; }
 
-export inline std::string run_demo() { return demo(); }
+inline std::string run_demo() { return demo(); }
 }  // namespace
