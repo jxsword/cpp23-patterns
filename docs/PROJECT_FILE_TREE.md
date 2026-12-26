@@ -15,6 +15,7 @@ cpp23-patterns/
 │       ├── modules.yml
 │       └── sanitizers.yml
 ├── .gitignore
+├── ARCHITECTURE.md
 ├── ADR/
 │   ├── 0001-toolchain-baseline.md
 │   ├── 0002-modules-optional.md
