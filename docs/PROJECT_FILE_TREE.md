@@ -1,5 +1,7 @@
 # 项目完整目录结构
 
+> 排除 `.git/`、`build/`、`gcm.cache/`、`__pycache__/` 等构建与缓存产物；与 `git ls-files` 一致。
+
 ```text
 cpp23-patterns/
 ├── .clang-format
@@ -81,6 +83,7 @@ cpp23-patterns/
 │   ├── IMPLEMENTATION_MATRIX.md
 │   ├── MODULES_GUIDE.md
 │   ├── MODULE_VERIFICATION_REPORT.md
+│   ├── PROJECT_FILE_TREE.md
 │   ├── TEST_STRATEGY.md
 │   ├── UBUNTU_GCC16_VALIDATION.md
 │   ├── VARIANT_DECISION_GUIDE.md
@@ -102,32 +105,6 @@ cpp23-patterns/
 │   │   ├── fig_feature_baseline.png
 │   │   └── fig_pattern_variant_matrix.png
 │   └── patterns_index.md
-├── gcm.cache/
-│   ├── cpp23p-patterns.gcm
-│   ├── cpp23p.gcm
-│   ├── cpp23p.patterns.behavioral.chain_of_responsibility.gcm
-│   ├── cpp23p.patterns.behavioral.command.gcm
-│   ├── cpp23p.patterns.behavioral.interpreter.gcm
-│   ├── cpp23p.patterns.behavioral.iterator.gcm
-│   ├── cpp23p.patterns.behavioral.mediator.gcm
-│   ├── cpp23p.patterns.behavioral.memento.gcm
-│   ├── cpp23p.patterns.behavioral.observer.gcm
-│   ├── cpp23p.patterns.behavioral.state.gcm
-│   ├── cpp23p.patterns.behavioral.strategy.gcm
-│   ├── cpp23p.patterns.behavioral.template_method.gcm
-│   ├── cpp23p.patterns.behavioral.visitor.gcm
-│   ├── cpp23p.patterns.creational.abstract_factory.gcm
-│   ├── cpp23p.patterns.creational.builder.gcm
-│   ├── cpp23p.patterns.creational.factory_method.gcm
-│   ├── cpp23p.patterns.creational.prototype.gcm
-│   ├── cpp23p.patterns.creational.singleton.gcm
-│   ├── cpp23p.patterns.structural.adapter.gcm
-│   ├── cpp23p.patterns.structural.bridge.gcm
-│   ├── cpp23p.patterns.structural.composite.gcm
-│   ├── cpp23p.patterns.structural.decorator.gcm
-│   ├── cpp23p.patterns.structural.facade.gcm
-│   ├── cpp23p.patterns.structural.flyweight.gcm
-│   └── cpp23p.patterns.structural.proxy.gcm
 ├── modules/
 │   ├── CMakeLists.txt
 │   ├── cpp23p.cppm

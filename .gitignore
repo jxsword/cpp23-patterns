@@ -19,3 +19,6 @@ Thumbs.db
 # Python 生成脚本缓存
 __pycache__/
 *.pyc
+
+# GCC 命名模块 BMI 缓存
+gcm.cache/
