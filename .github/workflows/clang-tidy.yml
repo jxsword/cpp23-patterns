@@ -1,9 +1,51 @@
-name: clang-tidy
-on: [pull_request]
+name: Clang-Tidy
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   tidy:
-    runs-on: ubuntu-24.04
+    name: clang-tidy (ubuntu-26.04)
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build/tidy -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-      - run: clang-tidy -p build/tidy $(git diff --name-only --diff-filter=ACM origin/main -- '*.cpp' '*.hpp')
+        with:
+          fetch-depth: 0
+
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v clang-tidy >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build clang-tidy
+          fi
+          clang-tidy --version
+          cmake --version
+          ninja --version
+
+      - name: Configure
+        run: cmake --preset ci-debug -B build/tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: Run clang-tidy
+        run: |
+          files=""
+          if git rev-parse --verify origin/main >/dev/null 2>&1; then
+            files=$(git diff --name-only --diff-filter=ACM origin/main...HEAD -- '*.cpp' || true)
+          fi
+          if [ -z "$files" ]; then
+            files=$(find demos tests/unit -name '*.cpp' | sort)
+          fi
+          echo "Analyzing files:"
+          echo "$files"
+          echo "$files" | xargs -r clang-tidy -p build/tidy

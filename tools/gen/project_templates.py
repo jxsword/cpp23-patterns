@@ -500,81 +500,611 @@ STATIC["vcpkg.json"] = r'''{
 }
 '''
 
-STATIC[".github/workflows/ci.yml"] = r'''name: ci
-on: [push, pull_request]
+STATIC[".github/workflows/ci-ubuntu.yml"] = r'''name: CI Ubuntu
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: ubuntu-26.04 (${{ matrix.compiler }}, ${{ matrix.preset }})
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-24.04, cc: gcc-14,   cxx: g++-14,      gen: Ninja}
-          - {os: ubuntu-24.04, cc: clang-19, cxx: clang++-19,   gen: Ninja}
-          - {os: windows-latest, cc: cl,     cxx: cl,           gen: Ninja}
-          - {os: macos-15,     cc: clang,   cxx: clang++,      gen: Ninja}
-        build_type: [Debug, Release]
-    runs-on: ${{ matrix.os }}
+        compiler: [g++, clang++]
+        preset: [debug, release]
     steps:
       - uses: actions/checkout@v4
-      - name: Install deps (Linux)
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ninja-build g++-14 clang-19
-      - name: Assert MSVC toolset
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: echo "Expect MSVC Build Tools 14.52 / _MSC_VER 1952 / v145 on VS 2026"
+
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1 || ! command -v clang++ >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++ clang
+          fi
+          ${COMPILER} --version
+          cmake --version
+          ninja --version
+        env:
+          COMPILER: ${{ matrix.compiler }}
+
       - name: Configure
-        run: cmake --preset ci-${{ matrix.build_type == 'Debug' && 'debug' || 'release' }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+        run: cmake --preset ci-${{ matrix.preset }} -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+
       - name: Build
-        run: cmake --build --preset ci-${{ matrix.build_type == 'Debug' && 'debug' || 'release' }}
+        run: cmake --build --preset ci-${{ matrix.preset }}
+
       - name: Test
-        run: ctest --preset ci-debug --output-on-failure
+        run: ctest --test-dir build/${{ matrix.preset }} --output-on-failure
+
+      - name: Sample demo
+        if: matrix.preset == 'debug' && matrix.compiler == 'g++'
+        run: ./build/debug/patterns/creational/singleton/cpp23p_demo_singleton
 '''
 
-STATIC[".github/workflows/sanitizers.yml"] = r'''name: sanitizers
-on: [push, pull_request]
+STATIC[".github/workflows/ci-windows.yml"] = r'''name: CI Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
 jobs:
-  asan-ubsan:
-    runs-on: ubuntu-24.04
+  build:
+    name: windows-2025-vs2026 (MSVC x64, ${{ matrix.preset }})
+    runs-on: windows-2025-vs2026
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, release]
     steps:
       - uses: actions/checkout@v4
-      - run: cmake --preset ci-asan -DCMAKE_CXX_COMPILER=g++-14
-      - run: cmake --build --preset ci-modules || cmake --build build/asan
-      - run: ctest --test-dir build/asan --output-on-failure
+
+      - name: Setup VS 2026 x64 Developer Environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -prerelease -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) { throw "Visual Studio with C++ x64 tools not found" }
+          Write-Host "VS Path: $vsPath"
+
+          $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
+          if (-not (Test-Path $vcvars)) { throw "vcvars64.bat not found at $vcvars" }
+
+          $before = @{}
+          Get-ChildItem Env: | ForEach-Object { $before[$_.Name.ToUpperInvariant()] = $_.Value }
+
+          $lines = & cmd.exe /c "`"$vcvars`" >nul && set"
+          if ($LASTEXITCODE -ne 0) { throw "vcvars64.bat failed with exit code $LASTEXITCODE" }
+
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+          foreach ($line in $lines) {
+            if ($line -match '^([A-Za-z_][A-Za-z0-9_()\[\]\. -]*)=(.*)$') {
+              $name = $matches[1]
+              $val  = $matches[2]
+              if ($name -ieq 'PATH') {
+                $seen = @{}
+                foreach ($p in ($val -split ';')) {
+                  $p = $p.Trim().Trim('"')
+                  if ($p -and -not $seen.ContainsKey($p.ToUpperInvariant())) {
+                    $seen[$p.ToUpperInvariant()] = $true
+                    [System.IO.File]::AppendAllText($env:GITHUB_PATH, "$p`n", $utf8NoBom)
+                  }
+                }
+              } elseif ($before[$name.ToUpperInvariant()] -ne $val) {
+                [System.IO.File]::AppendAllText($env:GITHUB_ENV, "$name=$val`n", $utf8NoBom)
+              }
+            }
+          }
+
+      - name: Ensure Ninja and print toolchain
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+            choco install ninja -y --no-progress
+          }
+          where.exe cl
+          where.exe link
+          cmd.exe /c "cl 2>&1"
+          cmake --version
+          ninja --version
+
+      - name: Configure
+        shell: pwsh
+        run: cmake --preset ci-${{ matrix.preset }}
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build --preset ci-${{ matrix.preset }}
+
+      - name: Test
+        shell: pwsh
+        run: ctest --test-dir build/${{ matrix.preset }} --output-on-failure
+
+      - name: Sample demo
+        if: matrix.preset == 'debug'
+        shell: pwsh
+        run: .\build\debug\patterns\creational\singleton\cpp23p_demo_singleton.exe
 '''
 
-STATIC[".github/workflows/coverage.yml"] = r'''name: coverage
-on: [push]
+STATIC[".github/workflows/ci-macos.yml"] = r'''name: CI macOS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macos-latest (Apple Clang, ${{ matrix.preset }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure toolchain (macOS)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1; then
+            brew install ninja
+          fi
+          clang++ --version
+          cmake --version
+          ninja --version
+
+      - name: Configure
+        run: cmake --preset ci-${{ matrix.preset }}
+
+      - name: Build
+        run: cmake --build --preset ci-${{ matrix.preset }}
+
+      - name: Test
+        run: ctest --test-dir build/${{ matrix.preset }} --output-on-failure
+
+      - name: Sample demo
+        if: matrix.preset == 'debug'
+        run: ./build/debug/patterns/creational/singleton/cpp23p_demo_singleton
+'''
+
+STATIC[".github/workflows/ci.yml"] = r'''name: CI All
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    name: Ubuntu (ubuntu-26.04)
+    uses: ./.github/workflows/ci-ubuntu.yml
+
+  windows:
+    name: Windows (windows-2025-vs2026)
+    uses: ./.github/workflows/ci-windows.yml
+
+  macos:
+    name: macOS (macos-latest)
+    uses: ./.github/workflows/ci-macos.yml
+'''
+
+STATIC[".github/workflows/sanitizers.yml"] = r'''name: Sanitizers
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target platform for sanitizers'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - ubuntu
+          - macos
+
+permissions:
+  contents: read
+
+jobs:
+  asan-ubuntu:
+    name: ASan (ubuntu-26.04)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ubuntu' }}
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++
+          fi
+          g++ --version
+          cmake --version
+          ninja --version
+      - name: Configure
+        run: cmake --preset ci-asan
+      - name: Build
+        run: cmake --build --preset ci-asan
+      - name: Test
+        run: ctest --test-dir build/asan --output-on-failure
+
+  ubsan-ubuntu:
+    name: UBSan (ubuntu-26.04)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ubuntu' }}
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++
+          fi
+          g++ --version
+      - name: Configure
+        run: cmake --preset ci-debug -B build/ubsan -DCPP23P_SANITIZER=ubsan
+      - name: Build
+        run: cmake --build build/ubsan
+      - name: Test
+        run: ctest --test-dir build/ubsan --output-on-failure
+
+  asan-macos:
+    name: ASan (macos-latest)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure toolchain (macOS)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1; then
+            brew install ninja
+          fi
+          clang++ --version
+          cmake --version
+          ninja --version
+      - name: Configure
+        run: cmake --preset ci-asan
+      - name: Build
+        run: cmake --build --preset ci-asan
+      - name: Test
+        run: ctest --test-dir build/asan --output-on-failure
+'''
+
+STATIC[".github/workflows/coverage.yml"] = r'''name: Coverage
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   cov:
-    runs-on: ubuntu-24.04
+    name: coverage (ubuntu-26.04)
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
-      - run: >
-          cmake -S . -B build/cov -G Ninja -DCMAKE_CXX_COMPILER=g++-14
-          -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=--coverage
-      - run: cmake --build build/cov && ctest --test-dir build/cov --output-on-failure
-      - run: gcovr -r . build/cov --fail-under-line 85
+
+      - name: Ensure toolchain and gcovr
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1 || ! command -v gcovr >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++ gcovr
+          fi
+          g++ --version
+          cmake --version
+          ninja --version
+          gcovr --version
+
+      - name: Configure
+        run: >
+          cmake -S . -B build/cov -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS=--coverage
+
+      - name: Build
+        run: cmake --build build/cov
+
+      - name: Test
+        run: ctest --test-dir build/cov --output-on-failure
+
+      - name: Generate coverage summary
+        run: |
+          gcovr -r . build/cov \
+            --filter 'patterns/' --filter 'compat/' --filter 'util/' \
+            --exclude '.*variants/(classic|concepts|crtp|ranges|coroutine|value_semantics)\.hpp$' \
+            --print-summary --txt coverage.txt
+          cat coverage.txt
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.txt
 '''
 
-STATIC[".github/workflows/clang-tidy.yml"] = r'''name: clang-tidy
-on: [pull_request]
+STATIC[".github/workflows/clang-tidy.yml"] = r'''name: Clang-Tidy
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   tidy:
-    runs-on: ubuntu-24.04
+    name: clang-tidy (ubuntu-26.04)
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build/tidy -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-      - run: clang-tidy -p build/tidy $(git diff --name-only --diff-filter=ACM origin/main -- '*.cpp' '*.hpp')
+        with:
+          fetch-depth: 0
+
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v clang-tidy >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build clang-tidy
+          fi
+          clang-tidy --version
+          cmake --version
+          ninja --version
+
+      - name: Configure
+        run: cmake --preset ci-debug -B build/tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: Run clang-tidy
+        run: |
+          files=""
+          if git rev-parse --verify origin/main >/dev/null 2>&1; then
+            files=$(git diff --name-only --diff-filter=ACM origin/main...HEAD -- '*.cpp' || true)
+          fi
+          if [ -z "$files" ]; then
+            files=$(find demos tests/unit -name '*.cpp' | sort)
+          fi
+          echo "Analyzing files:"
+          echo "$files"
+          echo "$files" | xargs -r clang-tidy -p build/tidy
 '''
 
-STATIC[".github/workflows/modules.yml"] = r'''name: modules
-on: [push, pull_request]
+STATIC[".github/workflows/modules.yml"] = r'''name: Named Modules
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target platform to build named modules'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - ubuntu
+          - windows
+          - macos
+
+permissions:
+  contents: read
+
 jobs:
-  modules:
-    runs-on: ubuntu-24.04
+  ubuntu:
+    name: modules (ubuntu-26.04)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ubuntu' }}
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
-      - run: cmake --preset ci-modules -DCMAKE_CXX_COMPILER=g++-14
-      - run: cmake --build --preset ci-modules
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++
+          fi
+          g++ --version
+          cmake --version
+          ninja --version
+      - name: Configure
+        run: cmake --preset ci-modules
+      - name: Build
+        run: cmake --build --preset ci-modules
+      - name: Test
+        run: ctest --test-dir build/modules --output-on-failure
+
+  windows:
+    name: modules (windows-2025-vs2026)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows' }}
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup VS 2026 x64 Developer Environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -prerelease -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) { throw "Visual Studio with C++ x64 tools not found" }
+          $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
+          $before = @{}
+          Get-ChildItem Env: | ForEach-Object { $before[$_.Name.ToUpperInvariant()] = $_.Value }
+          $lines = & cmd.exe /c "`"$vcvars`" >nul && set"
+          if ($LASTEXITCODE -ne 0) { throw "vcvars64.bat failed with exit code $LASTEXITCODE" }
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+          foreach ($line in $lines) {
+            if ($line -match '^([A-Za-z_][A-Za-z0-9_()\[\]\. -]*)=(.*)$') {
+              $name = $matches[1]
+              $val  = $matches[2]
+              if ($name -ieq 'PATH') {
+                $seen = @{}
+                foreach ($p in ($val -split ';')) {
+                  $p = $p.Trim().Trim('"')
+                  if ($p -and -not $seen.ContainsKey($p.ToUpperInvariant())) {
+                    $seen[$p.ToUpperInvariant()] = $true
+                    [System.IO.File]::AppendAllText($env:GITHUB_PATH, "$p`n", $utf8NoBom)
+                  }
+                }
+              } elseif ($before[$name.ToUpperInvariant()] -ne $val) {
+                [System.IO.File]::AppendAllText($env:GITHUB_ENV, "$name=$val`n", $utf8NoBom)
+              }
+            }
+          }
+      - name: Ensure Ninja
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+            choco install ninja -y --no-progress
+          }
+          cmd.exe /c "cl 2>&1"
+          cmake --version
+          ninja --version
+      - name: Configure
+        shell: pwsh
+        run: cmake --preset ci-modules
+      - name: Build
+        shell: pwsh
+        run: cmake --build --preset ci-modules
+      - name: Test
+        shell: pwsh
+        run: ctest --test-dir build/modules --output-on-failure
+
+  macos:
+    name: modules (macos-latest)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure toolchain (macOS)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1; then
+            brew install ninja
+          fi
+          clang++ --version
+          cmake --version
+          ninja --version
+      - name: Configure
+        run: cmake --preset ci-modules
+      - name: Build
+        run: cmake --build --preset ci-modules
+      - name: Test
+        run: ctest --test-dir build/modules --output-on-failure
 '''

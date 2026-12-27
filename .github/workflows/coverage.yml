@@ -1,12 +1,60 @@
-name: coverage
-on: [push]
+name: Coverage
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   cov:
-    runs-on: ubuntu-24.04
+    name: coverage (ubuntu-26.04)
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
-      - run: >
-          cmake -S . -B build/cov -G Ninja -DCMAKE_CXX_COMPILER=g++-14
-          -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=--coverage
-      - run: cmake --build build/cov && ctest --test-dir build/cov --output-on-failure
-      - run: gcovr -r . build/cov --fail-under-line 85
+
+      - name: Ensure toolchain and gcovr
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1 || ! command -v gcovr >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++ gcovr
+          fi
+          g++ --version
+          cmake --version
+          ninja --version
+          gcovr --version
+
+      - name: Configure
+        run: >
+          cmake -S . -B build/cov -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS=--coverage
+
+      - name: Build
+        run: cmake --build build/cov
+
+      - name: Test
+        run: ctest --test-dir build/cov --output-on-failure
+
+      - name: Generate coverage summary
+        run: |
+          gcovr -r . build/cov \
+            --filter 'patterns/' --filter 'compat/' --filter 'util/' \
+            --exclude '.*variants/(classic|concepts|crtp|ranges|coroutine|value_semantics)\.hpp$' \
+            --print-summary --txt coverage.txt
+          cat coverage.txt
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.txt

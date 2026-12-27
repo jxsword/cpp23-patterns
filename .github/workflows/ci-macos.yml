@@ -1,0 +1,59 @@
+name: CI macOS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macos-latest (Apple Clang, ${{ matrix.preset }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure toolchain (macOS)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1; then
+            brew install ninja
+          fi
+          clang++ --version
+          cmake --version
+          ninja --version
+
+      - name: Configure
+        run: cmake --preset ci-${{ matrix.preset }}
+
+      - name: Build
+        run: cmake --build --preset ci-${{ matrix.preset }}
+
+      - name: Test
+        run: ctest --test-dir build/${{ matrix.preset }} --output-on-failure
+
+      - name: Sample demo
+        if: matrix.preset == 'debug'
+        run: ./build/debug/patterns/creational/singleton/cpp23p_demo_singleton

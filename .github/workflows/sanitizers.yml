@@ -1,10 +1,99 @@
-name: sanitizers
-on: [push, pull_request]
+name: Sanitizers
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target platform for sanitizers'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - ubuntu
+          - macos
+
+permissions:
+  contents: read
+
 jobs:
-  asan-ubsan:
-    runs-on: ubuntu-24.04
+  asan-ubuntu:
+    name: ASan (ubuntu-26.04)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ubuntu' }}
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
-      - run: cmake --preset ci-asan -DCMAKE_CXX_COMPILER=g++-14
-      - run: cmake --build --preset ci-modules || cmake --build build/asan
-      - run: ctest --test-dir build/asan --output-on-failure
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++
+          fi
+          g++ --version
+          cmake --version
+          ninja --version
+      - name: Configure
+        run: cmake --preset ci-asan
+      - name: Build
+        run: cmake --build --preset ci-asan
+      - name: Test
+        run: ctest --test-dir build/asan --output-on-failure
+
+  ubsan-ubuntu:
+    name: UBSan (ubuntu-26.04)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ubuntu' }}
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++
+          fi
+          g++ --version
+      - name: Configure
+        run: cmake --preset ci-debug -B build/ubsan -DCPP23P_SANITIZER=ubsan
+      - name: Build
+        run: cmake --build build/ubsan
+      - name: Test
+        run: ctest --test-dir build/ubsan --output-on-failure
+
+  asan-macos:
+    name: ASan (macos-latest)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure toolchain (macOS)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1; then
+            brew install ninja
+          fi
+          clang++ --version
+          cmake --version
+          ninja --version
+      - name: Configure
+        run: cmake --preset ci-asan
+      - name: Build
+        run: cmake --build --preset ci-asan
+      - name: Test
+        run: ctest --test-dir build/asan --output-on-failure

@@ -1,0 +1,63 @@
+name: CI Ubuntu
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ADR/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.gitattributes'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ubuntu-26.04 (${{ matrix.compiler }}, ${{ matrix.preset }})
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+        preset: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure toolchain (Linux)
+        run: |
+          if ! command -v ninja >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1 || ! command -v clang++ >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ninja-build g++ clang
+          fi
+          ${COMPILER} --version
+          cmake --version
+          ninja --version
+        env:
+          COMPILER: ${{ matrix.compiler }}
+
+      - name: Configure
+        run: cmake --preset ci-${{ matrix.preset }} -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+
+      - name: Build
+        run: cmake --build --preset ci-${{ matrix.preset }}
+
+      - name: Test
+        run: ctest --test-dir build/${{ matrix.preset }} --output-on-failure
+
+      - name: Sample demo
+        if: matrix.preset == 'debug' && matrix.compiler == 'g++'
+        run: ./build/debug/patterns/creational/singleton/cpp23p_demo_singleton
