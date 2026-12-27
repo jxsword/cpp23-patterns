@@ -22,5 +22,10 @@ check_cxx_source_compiles("
   struct S{ template<class Self> void f(this Self&&){} };
   int main(){ S s; s.f(); }" CPP23P_HAS_DEDUCING_THIS)
 set(CMAKE_REQUIRED_FLAGS "${_saved_flags}")
+foreach(_p GENERATOR FLAT_MAP MDSPAN EXPECTED DEDUCING_THIS)
+  if(NOT CPP23P_HAS_${_p})
+    set(CPP23P_HAS_${_p} 0)
+  endif()
+endforeach()
 message(STATUS "cpp23p probes: generator=${CPP23P_HAS_GENERATOR} flat_map=${CPP23P_HAS_FLAT_MAP} "
                "mdspan=${CPP23P_HAS_MDSPAN} expected=${CPP23P_HAS_EXPECTED} deducing_this=${CPP23P_HAS_DEDUCING_THIS}")

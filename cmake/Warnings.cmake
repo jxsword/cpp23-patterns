@@ -1,6 +1,6 @@
 function(cpp23p_set_warnings tgt)
   if(MSVC)
-    target_compile_options(${tgt} PRIVATE /W4 /permissive- /w44265 /w44287)
+    target_compile_options(${tgt} PRIVATE /utf-8 /W4 /permissive- /w44265 /w44287)
     if(CPP23P_WERROR)
       target_compile_options(${tgt} PRIVATE /WX)
     endif()
