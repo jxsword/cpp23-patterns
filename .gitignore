@@ -1,5 +1,7 @@
 # CMake 构建产物
 build/
+build-*/
+build_*/
 out/
 cmake-build-*/
 CMakeUserPresets.json
@@ -22,3 +24,12 @@ __pycache__/
 
 # GCC 命名模块 BMI 缓存
 gcm.cache/
+
+# agent 相关
+.zcode/
+.mimosa/
+.fixtures/
+
+.workbuddy/
+.codebuddy/
+.opencode/
