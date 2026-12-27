@@ -661,5 +661,5 @@ inline std::string visit(const Node& n) {
     if constexpr (std::same_as<T, int>) return "value-num" + std::to_string(x);
     else return "value-text" + x; }, n);   // variant + visit 取代 accept 双分派
 }
-inline std::string demo() { return "value_semantics visitor " + visit(Node{23}); }'''),
+inline std::string demo() { return "value_semantics visitor " + value_semantics::visit(Node{23}); }'''),
 ]

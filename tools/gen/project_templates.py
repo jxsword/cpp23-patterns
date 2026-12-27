@@ -1093,16 +1093,26 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Ensure toolchain (macOS)
+      - name: Ensure toolchain (macOS LLVM for C++ modules)
         run: |
           if ! command -v ninja >/dev/null 2>&1; then
             brew install ninja
           fi
-          clang++ --version
+          if [ ! -x "$(brew --prefix llvm)/bin/clang++" ]; then
+            brew install llvm
+          fi
+          LLVM_PREFIX="$(brew --prefix llvm)"
+          echo "${LLVM_PREFIX}/bin" >> "$GITHUB_PATH"
+          echo "LLVM_PREFIX=${LLVM_PREFIX}" >> "$GITHUB_ENV"
+          "${LLVM_PREFIX}/bin/clang++" --version
+          "${LLVM_PREFIX}/bin/clang-scan-deps" --version
           cmake --version
           ninja --version
       - name: Configure
-        run: cmake --preset ci-modules
+        run: >
+          cmake --preset ci-modules
+          -DCMAKE_CXX_COMPILER="${LLVM_PREFIX}/bin/clang++"
+          -DCMAKE_EXE_LINKER_FLAGS="-Wl,-rpath,${LLVM_PREFIX}/lib"
       - name: Build
         run: cmake --build --preset ci-modules
       - name: Test
